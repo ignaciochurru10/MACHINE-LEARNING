@@ -1,132 +1,60 @@
-# MACHINE-LEARNING
-# Loan Approval Classification
+# Loan approval classification
 
-**Course:** Machine Learning 
-**Repository:** https://github.com/ignaciochurru10/MACHINE-LEARNING
+Machine Learning [P375] - CUNEF Universidad - Master in Data Science and AI
+
+Repository: https://github.com/ignaciochurru10/MACHINE-LEARNING
 
 ## Authors
 
-
-| Ignacio de Churruca 
-| Javier Martín 
-| Jaime Mendez 
-
-
----
+- Ignacio de Churruca - ignacio.churruca@cunef.edu
+- Javier Martín - javier.martin@cunef.edu
+- Jaime Mendez - jaime.mendez@cunef.edu
 
 ## 1. Business problem
 
-Every lender must decide, for each loan application, whether to grant the loan. A wrong decision
-is costly in both directions: approving a loan that will not be repaid creates a direct loss,
-while rejecting a good applicant means lost interest income and a lost customer. Doing this by
-hand is slow, expensive and inconsistent between analysts.
+Every time someone asks a bank for a loan, the bank has to decide whether to approve it or not. It is not an easy decision, because both mistakes cost money. If the bank approves a loan that is never paid back, it loses that money. If it rejects a client who would have paid without problems, it loses the interest and also the client.
 
-**Goal:** build a classification model that predicts whether a loan application will be
-**approved or rejected** (`loan_status`) from the applicant's profile, the requested loan and the
-applicant's credit history.
+Right now a lot of this work is still done by analysts reviewing each application by hand, or with fixed rules like "reject if income is below X". Doing it by hand is slow and two analysts can take different decisions for the same case. Fixed rules are faster, but they look at each variable on its own and miss combinations: a loan of 10,000 can be fine for someone with a high income and very risky for someone with a low one.
 
-**Why it matters**
-- **Speed and cost:** applications that the model scores with high confidence can be processed
-  automatically, leaving analysts to review the borderline cases.
-- **Consistency:** the same profile gets the same decision, which also helps with audits.
-- **Transparency:** an interpretable model shows which factors drive decisions, which matters in
-  a regulated activity that directly affects people.
-
-**Shortcomings of existing approaches** _(to be reinforced with real references before submission)_
-- Manual underwriting depends on individual judgement and does not scale.
-- Fixed rule-based scorecards cannot capture interactions between variables (for example, the
-  same loan amount is acceptable at one income level and risky at another).
-- Machine learning models can capture these interactions, but they must be validated carefully
-  and explained, since credit decisions can be unfair or discriminatory if they are not.
+What we want to do is build a model that predicts, from the information in the application, whether a loan will be approved or rejected. It could be used to speed up the easy cases and leave the doubtful ones to a person, and to take decisions in a more consistent way.
 
 ## 2. Data
 
-| | |
-|---|---|
-| **Dataset** | Loan Approval Classification Dataset |
-| **Source (link)** | Kaggle: https://www.kaggle.com/datasets/taweilo/loan-approval-classification-data |
-| **Also published at** | OpenML: https://api.openml.org/d/46434 (listed as CC BY 4.0). _Check the licence shown on the Kaggle page._ |
-| **Derived from** | Kaggle "Credit Risk Dataset" (`laotse`): https://www.kaggle.com/datasets/laotse/credit-risk-dataset |
-| **File** | `loan_data.csv` |
-| **Size** | 45,000 rows × 14 columns (one row per application) |
-| **Nature** | **Largely synthetic**: described as a synthetic version inspired by the original Credit Risk dataset, enlarged with SMOTENC |
-| **Period, country, lender** | Not documented. The data contains no dates. |
+We use the **Loan Approval Classification Dataset**, downloaded from Kaggle:
+https://www.kaggle.com/datasets/taweilo/loan-approval-classification-data
 
-> **The data is not included in this repository** (the `data/` folder is empty by design).
-> Download `loan_data.csv` from the Kaggle link above, either manually into `data/` or with
-> `kagglehub`, as done in the notebook.
+The file is `loan_data.csv` and it has 45,000 applications (rows) and 14 columns. The description of the dataset says that it is a synthetic version of another Kaggle dataset, the Credit Risk Dataset (https://www.kaggle.com/datasets/laotse/credit-risk-dataset), made bigger with synthetic data.
 
-### Variables
+The columns are:
 
-| Group | Variable | Description |
-|---|---|---|
-| Applicant | `person_age` | Age in years |
-| | `person_gender` | Gender |
-| | `person_education` | Highest education level |
-| | `person_income` | Annual income |
-| | `person_emp_exp` | Years of work experience |
-| | `person_home_ownership` | RENT / MORTGAGE / OWN / OTHER |
-| Loan | `loan_amnt` | Requested amount |
-| | `loan_intent` | Purpose of the loan |
-| | `loan_int_rate` | Interest rate (%) |
-| | `loan_percent_income` | Loan amount divided by annual income |
-| Credit history | `cb_person_cred_hist_length` | Length of credit history (years) |
-| | `credit_score` | Credit score |
-| | `previous_loan_defaults_on_file` | Previous defaults on file (Yes / No) |
-| **Target** | `loan_status` | **1 = approved, 0 = rejected** (per the dataset's data dictionary; to be confirmed on the Kaggle page). 10,000 rows are 1 (22.2%) and 35,000 are 0 (77.8%) |
+- Applicant: `person_age`, `person_gender`, `person_education`, `person_income`, `person_emp_exp` (years of work experience), `person_home_ownership`.
+- Loan: `loan_amnt` (amount), `loan_intent` (what the loan is for), `loan_int_rate` (interest rate), `loan_percent_income` (loan amount divided by income).
+- Credit history: `cb_person_cred_hist_length` (years of credit history), `credit_score`, `previous_loan_defaults_on_file` (yes or no).
+- Target: `loan_status`, which is 1 if the loan is approved and 0 if it is rejected. 10,000 applications are approved (22.2%) and 35,000 are rejected.
 
-### Advantages
-- Clean and easy to model: no missing values and no duplicated rows.
-- Large enough (45,000 rows) for a proper train/validation/test split, cross-validation and
-  hyperparameter tuning.
-- A mix of numeric and categorical variables with a clear business meaning.
-- An imbalanced target (22.2% positive), which makes the choice of evaluation metrics meaningful.
+**Advantages**
 
-### Disadvantages and limitations
-- **Synthetic data.** Conclusions describe the generated data, not real lending behaviour, and
-  the lender, country and period are unknown.
-- **Unrealistic patterns found in a first inspection:**
-  - 50.8% of applicants have a previous default on file, and **none of them** is approved
-    (0 of 22,858), which behaves like a hard rule.
-  - `credit_score` is almost uncorrelated with the target (≈ -0.01), whereas in real lending it
-    is one of the strongest predictors.
-  - Approval rates rise with the interest rate and with the loan-to-income ratio, the opposite of
-    what underwriting normally does. These patterns resemble default risk (the original dataset's
-    target) more than approval, so the meaning of the target should be handled with care.
-  - The class split is exactly 10,000 / 35,000, which suggests it was constructed.
-- **Errors and outliers:** ages up to 144, up to 125 years of work experience, and incomes above
-  7 million.
-- **Possible leakage:** `loan_int_rate` is usually set after the decision is made, so it may not
-  be a legitimate predictor (to be analysed in the EDA).
-- No time variable, so temporal validation is not possible.
+- It is big enough to work with (45,000 rows) and it has numeric and categorical variables.
+- The variables are easy to understand from a business point of view.
+- It has no missing values and no duplicated rows, so we can focus on other problems of the data.
+- The target is not balanced (22% against 78%), which is realistic and we will have to take it into account.
 
-## 3. Scientific formulation
+**Disadvantages**
 
-| | |
-|---|---|
-| **Learning type** | Supervised learning |
-| **Task** | Binary classification |
-| **Target** | `loan_status` (1 = approved, 0 = rejected) |
-| **Feature vector** | The 13 remaining variables (applicant, loan and credit-history variables listed above), after cleaning, encoding of categorical variables and transformations, plus engineered features (for example log of income, loan amount ÷ income, experience ÷ age) |
-| **Points to decide in the EDA** | Treatment of impossible ages and experience; treatment of the skewed income; whether to keep `loan_int_rate` and `loan_percent_income` as predictors |
+- It is mostly synthetic data, so what we learn from it is about the generated data and not about real clients of a bank. The page does not say which bank, which country or which years the data comes from, and there are no dates in the file.
+- The variable `loan_int_rate` could be a problem, because in real life the interest rate is usually decided after the bank takes its decision, so it may contain information that we would not have at that moment. We have to look at this in the analysis.
 
-**Evaluation (to be justified):** because the classes are imbalanced, accuracy alone is not
-enough. The main metrics will be precision, recall and F1 of the positive class, ROC-AUC and the
-confusion matrix, with a decision threshold chosen from the business cost of each type of error.
+## 3. Formulation of the problem
+
+This is a supervised learning problem, and more exactly a binary classification problem.
+
+- **Target:** `loan_status` (1 = approved, 0 = rejected).
+- **Feature vector:** the other 13 variables of the dataset (the 6 of the applicant, the 4 of the loan and the 3 of the credit history listed above), once they have been cleaned and transformed. For example, the categorical ones will have to be encoded.
 
 ## 4. Technical approach
 
-The project follows the **CRISP-DM** methodology seen in class:
+We follow the CRISP-DM methodology that we saw in class, which has six phases: business understanding, data understanding, data preparation, modelling, evaluation and deployment. In this first assignment we work on the first three, which means understanding the problem (this README) and doing the exploratory data analysis in the notebooks.
 
-1. **Business understanding:** problem, objective and success criteria (this README).
-2. **Data understanding:** structure, variable meaning, descriptive statistics, quality problems.
-3. **Data preparation:** missing and duplicated values, erroneous values, outliers, encoding,
-   transformations and scaling, feature engineering.
-4. **Modelling:** stratified train/validation/test split; base model (logistic regression) and
-   candidates (decision tree, random forest, gradient boosting, Naive Bayes); hyperparameter
-   tuning with cross-validation.
-5. **Evaluation:** metrics on the test set, error analysis and interpretability.
-6. **Deployment/conclusions:** recommendations and limitations.
+In the analysis we check the types of the variables and their distributions, look for missing, duplicated and wrong values, and detect and treat outliers. For each problem we find, we explain what we decided to do and why. We work in Python (pandas, matplotlib and seaborn) in Jupyter notebooks, and we share the work with Git and GitHub, each one in a branch.
 
-The first assignment covers phases 1 to 3 (EDA); later assignments build on the same dataset.
-
+The data is not included in the repository. To run the notebooks the file `loan_data.csv` has to be downloaded from the Kaggle link above.
