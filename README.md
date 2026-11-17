@@ -1,4 +1,3 @@
-# MACHINE-LEARNING
 # Loan approval classification
 
 Machine Learning [P375] - CUNEF Universidad - Master in Data Science and AI
@@ -7,9 +6,9 @@ Repository: https://github.com/ignaciochurru10/MACHINE-LEARNING
 
 ## Authors
 
-- Ignacio de Churruca 
-- Javier Martín 
-- Jaime Mendez
+- Ignacio de Churruca - ignacio.churruca@cunef.edu
+- Javier Martín - javier.martin@cunef.edu
+- Jaime Mendez - jaime.mendez@cunef.edu
 
 ## 1. Business problem
 
@@ -43,6 +42,7 @@ The columns are:
 **Disadvantages**
 
 - It is mostly synthetic data, so what we learn from it is about the generated data and not about real clients of a bank. The page does not say which bank, which country or which years the data comes from, and there are no dates in the file.
+- The variable `loan_int_rate` could be a problem, because in real life the interest rate is usually decided after the bank takes its decision, so it may contain information that we would not have at that moment. We have to look at this in the analysis.
 
 ## 3. Formulation of the problem
 
