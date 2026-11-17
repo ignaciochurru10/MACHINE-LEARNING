@@ -43,9 +43,6 @@ The columns are:
 **Disadvantages**
 
 - It is mostly synthetic data, so what we learn from it is about the generated data and not about real clients of a bank. The page does not say which bank, which country or which years the data comes from, and there are no dates in the file.
-- There are clearly wrong values. For example, the maximum age is 144 years and the maximum work experience is 125 years, and some incomes go above 7 million.
-- Some things look strange for real loans. All the applicants with a previous default on file (about half of them) are rejected, and the credit score has almost no relation with the target.
-- The variable `loan_int_rate` could be a problem, because in real life the interest rate is usually set after the bank decides, so it may contain information that we would not have when taking the decision. We have to look at this in the analysis.
 
 ## 3. Formulation of the problem
 
