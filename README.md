@@ -8,7 +8,7 @@ Repository: https://github.com/ignaciochurru10/MACHINE-LEARNING
 
 - Ignacio de Churruca de Carlos - ignacio.churruca@cunef.edu
 - Javier Martín San Antonio - j.martinsanantonio@cunef.edu
-- Jaime Mendez Rodríguez de Tembleque - jaime.mendez@cunef.edu
+- Jaime Méndez Rodríguez de Tembleque - jaime.mendez@cunef.edu
 
 ## 1. Business problem
 
