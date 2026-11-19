@@ -1,14 +1,14 @@
 # Loan approval classification
 
-Machine Learning [P375] - CUNEF Universidad - Master in Data Science and AI
+Machine Learning  - CUNEF Universidad - Master in Data Science and AI
 
 Repository: https://github.com/ignaciochurru10/MACHINE-LEARNING
 
 ## Authors
 
-- Ignacio de Churruca - ignacio.churruca@cunef.edu
-- Javier Martín - javier.martin@cunef.edu
-- Jaime Mendez - jaime.mendez@cunef.edu
+- Ignacio de Churruca de Carlos - ignacio.churruca@cunef.edu
+- Javier Martín San Antonio - j.martinsanantonio@cunef.edu
+- Jaime Mendez Rodríguez de Tembleque - jaime.mendez@cunef.edu
 
 ## 1. Business problem
 
@@ -27,6 +27,7 @@ The file is `loan_data.csv` and it has 45,000 applications (rows) and 14 columns
 
 The columns are:
 
+# describir todas adecuadamente, coge lo del notebook que ya esta hecho
 - Applicant: `person_age`, `person_gender`, `person_education`, `person_income`, `person_emp_exp` (years of work experience), `person_home_ownership`.
 - Loan: `loan_amnt` (amount), `loan_intent` (what the loan is for), `loan_int_rate` (interest rate), `loan_percent_income` (loan amount divided by income).
 - Credit history: `cb_person_cred_hist_length` (years of credit history), `credit_score`, `previous_loan_defaults_on_file` (yes or no).
