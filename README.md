@@ -115,19 +115,26 @@ For every decision the notebook explains what was seen, what options there were 
 
 ## 7. Repository and how to run it
 
-```
-MACHINE-LEARNING
-├── README.md
-├── requirements.txt
-├── data/          (empty, the data is not uploaded)
-├── docs/          (instructions of the assignment)
-└── notebooks/
-    └── 00_loan_approval_eda.ipynb
+```text
+MACHINE-LEARNING/
+|-- README.md
+|-- requirements.txt
+|-- data/
+|   |-- raw/       (original loan_data.csv; not uploaded)
+|   `-- processed/ (loan_data_prepared.csv; not uploaded)
+|-- docs/
+`-- notebooks/
+    |-- 00_loan_approval_eda.ipynb
+    `-- 01_loan_approval_models.ipynb
 ```
 
-The data is **not** included in the repository, and the `data` folder is empty. The notebook downloads `loan_data.csv` from Kaggle with `kagglehub`. To run it:
+The CSV files are **not** included in the repository. `data/raw` stores the unchanged original data and `data/processed` stores the dataset prepared by the EDA. To run the project:
 
 1. Create an environment and install the libraries with `pip install -r requirements.txt`.
-2. Open `notebooks/00_loan_approval_eda.ipynb` and run all the cells. The first time, `kagglehub` downloads the file from the Kaggle link above.
+2. Run `notebooks/00_loan_approval_eda.ipynb`. If `data/raw/loan_data.csv` is missing, it downloads the file from Kaggle. The last cell exports `data/processed/loan_data_prepared.csv` with the existing age and work-experience corrections.
+3. Open `notebooks/01_loan_approval_models.ipynb`. It loads the prepared CSV directly, without running the EDA or its plots. It contains the loading code, features/target separation and a starting outline for modelling; classifiers have not been added yet.
+4. After changing the EDA cleaning steps, run it again to refresh the prepared CSV.
+
+The prepared CSV retains categorical values and the target. Encoding, scaling and resampling must be fitted on training data in the modelling workflow. The EDA age percentile was estimated on all rows; for strict held-out evaluation, start from the raw CSV and estimate that threshold on training data only.
 
 We use Git and GitHub: each member of the group works in their own branch, everybody makes commits, and the branches are merged into `main`, which is the version we deliver.
