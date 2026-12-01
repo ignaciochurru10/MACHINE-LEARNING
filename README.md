@@ -120,15 +120,15 @@ MACHINE-LEARNING/
 |-- README.md
 |-- requirements.txt
 |-- data/
-|   |-- raw/       (original loan_data.csv; not uploaded)
-|   `-- processed/ (loan_data_prepared.csv; not uploaded)
+|   |-- raw/       (original loan_data.csv)
+|   `-- processed/ (loan_data_prepared.csv)
 |-- docs/
 `-- notebooks/
     |-- 00_loan_approval_eda.ipynb
     `-- 01_loan_approval_models.ipynb
 ```
 
-The CSV files are **not** included in the repository. `data/raw` stores the unchanged original data and `data/processed` stores the dataset prepared by the EDA. To run the project:
+The CSV files in `data/raw` and `data/processed` are included in version control. `data/raw` stores the unchanged original data and `data/processed` stores the dataset prepared by the EDA. To run the project:
 
 1. Create an environment and install the libraries with `pip install -r requirements.txt`.
 2. Run `notebooks/00_loan_approval_eda.ipynb`. If `data/raw/loan_data.csv` is missing, it downloads the file from Kaggle. The last cell exports `data/processed/loan_data_prepared.csv` with the existing age and work-experience corrections.
