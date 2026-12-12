@@ -80,7 +80,7 @@ This is a supervised learning problem, and more exactly a binary classification 
 
 **Train/test partition.** We will split the data once, at the beginning of the modelling phase, into **80% for training and 20% for testing** (36,000 and 9,000 applications), with a fixed random seed so that everybody gets the same split. The split is **stratified by `loan_status`**, so that both parts keep the 22.2% of approved applications. The test set is not used to take any decision: the choice of variables, the encoding, the scaling, the imputation of missing values, the resampling and the tuning of the hyperparameters are fitted on the training set only (the last one with cross-validation inside it), and the test set is used once at the end to report the final result. We also report the result separately for the applicants without previous defaults, which is the difficult half of the problem.
 
-**What we exclude or treat in a special way, and why.** No row is removed from the dataset. The only values we modify are the 7 impossible ages (above 100 years) and the work experience that depends on them, which become missing values and are imputed with the median of the training set. About the variables:
+**What we exclude or treat in a special way, and why.** No row is removed from the dataset. The only values we modify are the 5 impossible ages (above 120 years) and the work experience that depends on them, which become missing values and are imputed with the median of the training set. About the variables:
 
 | Variable | Decision | Reason |
 |---|---|---|
@@ -107,8 +107,8 @@ The whole analysis is in `notebooks/00_loan_approval_eda.ipynb`, with the explan
 **Quality of the data**
 
 - There are no missing values and no duplicated rows, and the categorical variables have a small number of clean categories.
-- `person_age`: the maximum is 144 years, which is impossible. We did not remove rows with the IQR rule because it would also remove many normal ages between 40 and 60, and we did not cap the ages at a percentile because that threshold is estimated from the data (it would have to be computed on the training set only) and it also modifies plausible ages. Instead, we use a fixed rule: only the **7 applicants older than 100 years** (ages of 109, 116, 123 and 144) are considered errors, and their age is replaced with a missing value. All the other ages, up to 94, are kept. No row is removed, and no value is estimated from the data. Even so, the study is in practice about **young applicants**: the median age is 26, 75% of them are 30 or younger and only about 1% are above 48.
-- `person_emp_exp`: the maximum is 125 years. Checked against the original age (`person_age - 16`), **no applicant has more experience than the age allows**. The impossible values are only those of the 7 applicants with an impossible age, which are also replaced with a missing value. In the first version of the analysis we had flagged 169 rows, but that was an effect of capping the age before doing the check.
+- `person_age`: the maximum is 144 years, which is impossible. We did not remove rows with the IQR rule because it would also remove many normal ages between 40 and 60, and we did not cap the ages at a percentile because that threshold is estimated from the data (it would have to be computed on the training set only) and it also modifies plausible ages. Instead, we use a fixed rule: only the **5 applicants older than 120 years** (two of 123 and three of 144) are considered errors, and their age is replaced with a missing value. All the other ages, up to 116, are kept. No row is removed, and no value is estimated from the data. Even so, the study is in practice about **young applicants**: the median age is 26, 75% of them are 30 or younger and only about 1% are above 48.
+- `person_emp_exp`: the maximum is 125 years. Checked against the original age (`person_age - 16`), **no applicant has more experience than the age allows**. The impossible values are only those of the 5 applicants with an impossible age, which are also replaced with a missing value. In the first version of the analysis we had flagged 169 rows, but that was an effect of capping the age before doing the check.
 - `person_income` is very skewed (maximum of 7.2 million against a median of 67,048). We kept the extreme values, because they are possible in real life, and we saw that a logarithmic scale makes the distribution much more symmetric.
 - `loan_amnt` (maximum of 35,000, which looks like a limit set by the lender) and `loan_int_rate` (between 5.42% and 20%) did not need any change.
 - `loan_percent_income` (between 0 and 0.66, consistent with `loan_amnt / person_income`), `credit_score` (between 390 and 850, all valid) and `cb_person_cred_hist_length` (between 2 and 30 years, never longer than `person_age - 16`) are also plausible and were kept. The frequency tables of the categorical variables show clean categories, with only one rare one (`OTHER` in `person_home_ownership`, 0.26%).
@@ -128,7 +128,7 @@ The whole analysis is in `notebooks/00_loan_approval_eda.ipynb`, with the explan
 - Check whether `loan_int_rate` contains the decision of the bank, comparing the models with and without it.
 - Encode the categorical variables (one-hot for the nominal ones, ordinal for the education) and scale the numeric ones when the model needs it.
 - Deal with the class imbalance and evaluate also inside the group without previous defaults.
-- Impute the 7 missing ages and experiences with the median of the training set, inside the pipeline.
+- Impute the 5 missing ages and experiences with the median of the training set, inside the pipeline.
 - Group the rare category `OTHER` of `person_home_ownership`.
 - Decide which variables to keep once we start modelling, following the table of section 3.
 
@@ -162,10 +162,10 @@ MACHINE-LEARNING/
 The CSV files in `data/raw` and `data/processed` are included in version control (the `data` folder is left empty in the ZIP that we upload to Canvas). `data/raw` stores the unchanged original data and `data/processed` stores the dataset prepared by the EDA. To run the project:
 
 1. Create an environment and install the libraries with `pip install -r requirements.txt`.
-2. Run `notebooks/00_loan_approval_eda.ipynb`. If `data/raw/loan_data.csv` is missing, it downloads the file from Kaggle. The last cell exports `data/processed/loan_data_prepared.csv`, in which the 7 impossible ages and their work experience are missing values.
+2. Run `notebooks/00_loan_approval_eda.ipynb`. If `data/raw/loan_data.csv` is missing, it downloads the file from Kaggle. The last cell exports `data/processed/loan_data_prepared.csv`, in which the 5 impossible ages and their work experience are missing values.
 3. Open `notebooks/01_loan_approval_models.ipynb`. It loads the prepared CSV directly, without running the EDA or its plots. It contains the loading code, features/target separation and a starting outline for modelling; classifiers have not been added yet.
 4. After changing the EDA cleaning steps, run it again to refresh the prepared CSV.
 
-The prepared CSV retains categorical values and the target. Encoding, scaling and resampling must be fitted on training data in the modelling workflow. No statistic estimated from the data is used in the EDA, so the prepared CSV can be split without leakage; the 7 missing values of `person_age` and `person_emp_exp` must be imputed with the median of the training set only.
+The prepared CSV retains categorical values and the target. Encoding, scaling and resampling must be fitted on training data in the modelling workflow. No statistic estimated from the data is used in the EDA, so the prepared CSV can be split without leakage; the 5 missing values of `person_age` and `person_emp_exp` must be imputed with the median of the training set only.
 
 We use Git and GitHub: each member of the group works in their own branch, everybody makes commits, and the branches are merged into `main`, which is the version we deliver.
