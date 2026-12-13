@@ -126,7 +126,7 @@ The whole analysis is in `notebooks/00_loan_approval_eda.ipynb`, with the explan
 **Actions for the next assignments**
 
 - Exclude `loan_int_rate` from the models, because it is set by the lender together with the decision (possible data leakage, see section 3).
-- Encode all the categorical variables with one-hot or dummies (no ordinal encoding), and scale the numeric ones when the model needs it. Check whether dimensionality reduction (PCA) is needed. Both questions are answered with the logistic regression in `notebooks/01_loan_approval_models.ipynb` (section 9) and apply to all the models: **dummies** (same performance as one-hot, but interpretable coefficients) and **no PCA** (the difference in performance is small, so we choose not to use it to keep the model interpretable).
+- Encode all the categorical variables with one-hot or dummies (no ordinal encoding), and scale the numeric ones when the model needs it. Check whether dimensionality reduction (PCA) is needed. Both questions are answered with the logistic regression in `notebooks/02_loan_logistic_regression.ipynb` (sections 1 and 2) and apply to all the models: **dummies** (same performance as one-hot, but interpretable coefficients) and **no PCA** (the difference in performance is small, so we choose not to use it to keep the model interpretable).
 - Deal with the class imbalance and evaluate also inside the group without previous defaults.
 - Tune the hyperparameters of each model with grid search, random search and Bayesian optimisation (scikit-optimize), with the same budget, PR-AUC as the metric and the same cross-validation folds, and compare the three methods.
 - Group the rare category `OTHER` of `person_home_ownership`.
@@ -152,19 +152,22 @@ MACHINE-LEARNING/
 |-- requirements.txt
 |-- data/
 |   |-- raw/       (original loan_data.csv)
-|   `-- processed/ (loan_data_prepared.csv)
+|   `-- processed/ (loan_data_prepared.csv, train.parquet, test.parquet)
 |-- docs/
 `-- notebooks/
     |-- 00_loan_approval_eda.ipynb
-    `-- 01_loan_approval_models.ipynb
+    |-- 01_loan_preprocessing_split.ipynb
+    |-- 02_loan_logistic_regression.ipynb
+    `-- loan_approval.py   (code shared by the notebooks 01, 02, ...)
 ```
 
 The CSV files in `data/raw` and `data/processed` are included in version control (the `data` folder is left empty in the ZIP that we upload to Canvas). `data/raw` stores the unchanged original data and `data/processed` stores the dataset prepared by the EDA. To run the project:
 
 1. Create an environment and install the libraries with `pip install -r requirements.txt`.
 2. Run `notebooks/00_loan_approval_eda.ipynb`. If `data/raw/loan_data.csv` is missing, it downloads the file from Kaggle. The last cell exports `data/processed/loan_data_prepared.csv`, without the 5 applications with an impossible age (44,995 rows and no missing values).
-3. Open `notebooks/01_loan_approval_models.ipynb`. It loads the prepared CSV directly, without running the EDA or its plots. It contains the loading code, features/target separation and a starting outline for modelling; classifiers have not been added yet.
-4. After changing the EDA cleaning steps, run it again to refresh the prepared CSV.
+3. Run `notebooks/01_loan_preprocessing_split.ipynb`. It loads the prepared CSV directly, without running the EDA or its plots, explains the features, the encoding, the preprocessing pipeline and the cross-validation folds, and saves the stratified train/test split to `data/processed/train.parquet` (with the validation fold of each row in the column `fold`) and `data/processed/test.parquet`.
+4. Run the model notebooks, one per architecture, starting with `notebooks/02_loan_logistic_regression.ipynb`. Each one loads the saved split with `load_splits()`, so every model is trained, tuned and tested on exactly the same rows and folds. The shared code (lists of variables, preprocessing pipeline, metrics, evaluation and cost of the threshold) is in `notebooks/loan_approval.py`.
+5. After changing the EDA cleaning steps, run the EDA and then the preprocessing notebook again to refresh the prepared CSV and the split.
 
 The prepared CSV retains categorical values and the target. Encoding, scaling and resampling must be fitted on training data in the modelling workflow. No statistic estimated from the data is used in the EDA, so the prepared CSV can be split without leakage; the 5 applications with an impossible age are removed with a fixed rule (age above 120), which does not cause leakage either.
 
