@@ -222,15 +222,18 @@ Every final model is trained on the whole training set and applied **once** to t
 | Random Forest | 0.958 | 0.886 | 0.93 | 0.998 | 0.438 | 2 | 1,125 | 0.127 |
 | **XGBoost** | **0.963** | **0.898** | 0.92 | 0.998 | **0.465** | 2 | **1,071** | **0.121** |
 
+These are the values printed in each model notebook. The notebook `07_loan_model_comparison.ipynb` rebuilds the five final models from the saved hyperparameters and thresholds, checks that they reproduce these results (differences below 0.001 in PR-AUC), and does the comparison below. XGBoost is not exactly reproducible between computers: when it is run on another machine, the same model gives 4 wrong approvals and a cost of 0.124 instead of 2 and 0.121, and a cross-validation PR-AUC of 0.896 instead of 0.898. The conclusions do not change.
+
 Among the applicants without previous defaults, the ROC-AUC is 0.812 (logistic regression), 0.826 (SVM), 0.845 (CART), 0.880 (Random Forest) and 0.894 (XGBoost), in the same order.
 
 What the table says:
 
 - **The test results are close to the cross-validation results** for every model (for example, 0.898 PR-AUC in the test set against 0.898 in cross-validation for XGBoost, and 0.886 against 0.888 for the Random Forest), so the tuning did not overfit the validation folds.
 - **The ranking of the models is clear**: logistic regression < SVM < CART < Random Forest < XGBoost, in ROC-AUC and PR-AUC. The nonlinear models are better because the approval rate does not change in a straight line (for example, it jumps at a loan-to-income ratio of 0.25), and the ensembles of trees are better than one tree because averaging many trees reduces the variance.
-- **At the chosen thresholds, the three tree-based models are similar in cost** (0.121 to 0.127). The cost depends on the threshold and the test set is a single sample, so a difference of 0.006 is small. The difference in PR-AUC between XGBoost and the Random Forest (0.012) is larger than the standard deviation between folds (about 0.006), but it is one estimate.
+- **The order is the same in every fold.** In cross-validation each model beats the previous one in 5 of 5 folds. In a paired bootstrap of the test set (2,000 resamples), the PR-AUC differences between neighbouring models are real: for example, XGBoost beats the Random Forest by +0.011 (95% interval from +0.007 to +0.015) in 100% of the resamples.
+- **At the chosen thresholds, the three tree-based models are similar in cost** (0.121 to 0.127). That cost depends on only 1 to 4 wrong approvals (each one counts 9), and the bootstrap shows that the cost differences among XGBoost, the Random Forest and CART are **not significant**. So we do not choose the model because of its cost, but because of its ranking quality. The cost ratio does not change this: with ratios from 1 to 15, XGBoost or CART (with practically equal cost) are the cheapest, and the SVM and the logistic regression are always the most expensive.
 
-**Selected model: XGBoost.** It has the best ROC-AUC and PR-AUC, the highest recall at a precision of 0.998 and the lowest cost in the test set. Its price is that it is the least interpretable model and the one that takes the longest to tune. The logistic regression is easy to explain, but it is clearly worse. The models that we interpreted agree on the main variables: previous defaults first, then the loan-to-income ratio, income and home ownership (the logistic regression, CART and the Random Forest, in their notebooks; the XGBoost notebook has a TreeSHAP plot).
+**Selected model: XGBoost.** It has the best ROC-AUC and PR-AUC (in all the folds and in the bootstrap), the highest recall at a precision of 0.998, and a cost that is the lowest or equal to the lowest. Its price is that it is hard to explain (401 trees). If a bank needed decisions that can be explained one by one, CART would be the alternative: almost the same cost, 1 wrong approval and 125 readable rules, but a lower PR-AUC (0.854). The details and the checks are in `notebooks/07_loan_model_comparison.ipynb`. The logistic regression is easy to explain, but it is clearly worse. The models that we interpreted agree on the main variables: previous defaults first, then the loan-to-income ratio, income and home ownership (the logistic regression, CART and the Random Forest, in their notebooks; the XGBoost notebook has a TreeSHAP plot).
 
 ## 9. Conclusions
 
@@ -271,21 +274,23 @@ MACHINE-LEARNING/
     |-- 04_loan_cart.ipynb
     |-- 05_loan_random_forest.ipynb
     |-- 06_loan_xgboost.ipynb
-    `-- loan_approval.py   (code shared by the notebooks 01 to 06)
+    |-- 07_loan_model_comparison.ipynb
+    `-- loan_approval.py   (code shared by the notebooks 01 to 07)
 ```
 
 | Notebook | What it does |
 |---|---|
 | `00_loan_approval_eda` | Business understanding, data understanding, cleaning and EDA with conclusions and actions. Exports `data/processed/loan_data_prepared.csv` |
 | `01_loan_preprocessing_split` | Features to use, encoding, preprocessing pipeline, stratified train/test split and cross-validation folds. Saves `train.parquet` and `test.parquet` |
-| `02` to `06` | One model each: base model or candidate, hyperparameter search, decision threshold and test evaluation. Each one saves its hyperparameters in `models/` and its trials in `reports/` |
+| `02` to `06` | One model each: base model or candidate, hyperparameter search, decision threshold and test evaluation. Each one saves its hyperparameters in `models/` and its trials in `reports/`. Each one compares its result only with the models before it |
+| `07_loan_model_comparison` | Rebuilds the five final models from the saved configurations, checks that the results can be reproduced, compares them (cross-validation, test set, bootstrap, cost ratios, computing time), and chooses the final model |
 
 The CSV files in `data/raw` and `data/processed` are included in version control (the `data` folder is left empty in the ZIP that we upload to Canvas). To run the project:
 
 1. Create an environment and install the libraries with `pip install -r requirements.txt`.
 2. Run `notebooks/00_loan_approval_eda.ipynb`. If `data/raw/loan_data.csv` is missing, it downloads the file from Kaggle.
 3. Run `notebooks/01_loan_preprocessing_split.ipynb`. It saves the split and the folds in `data/processed/`.
-4. Run the model notebooks `02` to `06` in any order. Each one loads the saved split with `load_splits()`, so every model is trained, tuned and tested on exactly the same rows and folds. The searches of the SVM, the Random Forest and XGBoost take several minutes. The last section of the SVM and XGBoost notebooks reads the saved configuration without repeating the search.
+4. Run the model notebooks `02` to `06` in any order, and then `07_loan_model_comparison.ipynb`, which needs the saved files of all of them (it takes about 10 minutes). Each one loads the saved split with `load_splits()`, so every model is trained, tuned and tested on exactly the same rows and folds. The searches of the SVM, the Random Forest and XGBoost take several minutes. The last section of the SVM and XGBoost notebooks reads the saved configuration without repeating the search.
 5. If the EDA cleaning steps change, run the EDA and then the preprocessing notebook again, and then the models.
 
 We use Git and GitHub: each member of the group works in their own branch, everybody makes commits, and the branches are merged into `main` with pull requests. `main` is the version we deliver.
