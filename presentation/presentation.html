@@ -117,6 +117,8 @@
   table.dec th{text-align:left;font-size:14px;letter-spacing:.1em;text-transform:uppercase;padding:0 18px 10px 0;border-bottom:2px solid var(--black)}
   table.dec td{font-size:18px;line-height:1.35;padding:13px 18px 13px 0;border-bottom:1px solid var(--beige);vertical-align:top}
   table.dec td:first-child{font-weight:700;white-space:nowrap}
+  table.dec.tlg th{font-size:16px;padding-bottom:12px}
+  table.dec.tlg td{font-size:26px;padding:17px 18px 17px 0}
   .tag{display:inline-block;white-space:nowrap;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;color:var(--white);background:var(--blue)}
   .tag.o{background:var(--orange)}
   .tag.g{background:var(--beige);color:var(--black)}
@@ -319,31 +321,25 @@
   <img class="logo" src="" data-logo alt="CUNEF Universidad">
   <div class="kicker">The dataset</div>
   <h2>Loan Approval Classification Dataset (Kaggle)</h2>
-  <p class="lead muted" style="margin-top:10px">A synthetic extension of the Credit Risk Dataset. Each row is one application, with the applicant, the loan and the credit history.</p>
-  <div class="row" style="margin-top:40px;gap:24px">
+  <div class="row" style="margin-top:56px;gap:24px">
     <div class="col"><div class="bignum o">45,000</div><div class="unit">applications</div></div>
     <div class="col"><div class="bignum">13</div><div class="unit">variables + target</div></div>
     <div class="col"><div class="bignum">0</div><div class="unit">missing or duplicated</div></div>
     <div class="col"><div class="bignum o">22.2%</div><div class="unit">approved (class 1)</div></div>
   </div>
-  <div class="row" style="margin-top:44px;gap:24px">
-    <div class="col card blue"><h3>Typical applicant</h3><p class="muted">Young: median age <b>26</b>, 75% are 30 or younger. Median income <b>$67,048</b>.</p></div>
-    <div class="col card blue"><h3>Typical loan</h3><p class="muted">Average <b>$9,583</b> (median $8,000), capped at $35,000. Average rate 11.0%.</p></div>
-    <div class="col card"><h3>Keep in mind</h3><p class="muted">The target is the <b>recorded decision</b> (1 = approved, 0 = rejected), not observed repayment. Mostly synthetic data.</p></div>
-  </div>
+  <p style="font-size:32px;line-height:1.4;margin-top:64px;max-width:1040px">A synthetic extension of the Credit Risk Dataset. Each row is one application, with the applicant, the loan and the credit history.</p>
   <div class="foot"><span>02 · The data</span><span class="pg"></span></div>
 </section>
 
-<!-- 13b · EDA: LOAN AMOUNT, INTEREST RATE, EXPERIENCE -->
+<!-- 13b · EDA: LOAN AMOUNT, AGE -->
 <section class="slide">
   <img class="logo" src="" data-logo alt="CUNEF Universidad">
   <div class="kicker">Looking at the data</div>
-  <h2>Small loans with a $35k ceiling, symmetric rates, and an experience check.</h2>
-  <div class="row" style="margin-top:22px;gap:50px">
-    <div class="col">
-      <div class="lbl" style="margin-top:0;margin-bottom:4px">Loan amount · right-skewed, capped</div>
-      <div class="muted" style="font-size:15px;margin-bottom:2px">Half between <b>$5,000</b> and <b>$12,237</b> · <b>234</b> loans exactly at $35,000</div>
-      <svg viewBox="0 0 540 230" width="540" height="230" role="img" style="display:block;overflow:visible;font-family:Arial,sans-serif">
+  <h2>Young applicants asking for small loans.</h2>
+  <div class="row" style="margin-top:30px;gap:60px">
+    <div class="col" style="display:flex;flex-direction:column">
+      <div class="lbl" style="margin:0 0 8px">Loan amount</div>
+      <svg viewBox="0 0 540 230" width="100%" role="img" style="display:block;overflow:visible;font-family:Arial,sans-serif">
 <rect x="15.0" y="185.5" width="12.7" height="0.5" rx="1.5" fill="#1a1f6c"><title>$0k–$1k: 15 loans</title></rect>
 <rect x="29.7" y="123.8" width="12.7" height="62.2" rx="1.5" fill="#1a1f6c"><title>$1k–$2k: 1,697 loans</title></rect>
 <rect x="44.5" y="98.8" width="12.7" height="87.2" rx="1.5" fill="#1a1f6c"><title>$2k–$3k: 2,379 loans</title></rect>
@@ -392,82 +388,64 @@
 <text x="137.9" y="20" font-size="13" font-weight="700" fill="#000">Median $8,000</text>
 <text x="272.0" y="226" text-anchor="middle" font-size="12" fill="#555">Loan amount (number of loans per $1,000 range)</text>
 </svg>
+      <p style="font-size:27px;line-height:1.3;margin-top:22px"><span class="o" style="font-weight:700">→</span> Most loans are small: half are between <b>$5,000</b> and <b>$12,237</b>, none above $35,000.</p>
     </div>
-    <div class="col">
-      <div class="lbl" style="margin-top:0;margin-bottom:4px">Interest rate · almost symmetric</div>
-      <div class="muted" style="font-size:15px;margin-bottom:2px">Mean = median = <b>11.0%</b> · range <b>5.42%–20%</b></div>
-      <svg viewBox="0 0 540 230" width="540" height="230" role="img" style="display:block;overflow:visible;font-family:Arial,sans-serif">
-<rect x="15.0" y="170.1" width="15.2" height="15.9" rx="1.5" fill="#1a1f6c"><title>5%–5.5%: 626 loans</title></rect>
-<rect x="32.2" y="163.1" width="15.2" height="22.9" rx="1.5" fill="#1a1f6c"><title>5.5%–6%: 903 loans</title></rect>
-<rect x="49.4" y="160.7" width="15.2" height="25.3" rx="1.5" fill="#1a1f6c"><title>6%–6.5%: 995 loans</title></rect>
-<rect x="66.6" y="133.6" width="15.2" height="52.4" rx="1.5" fill="#1a1f6c"><title>6.5%–7%: 2,064 loans</title></rect>
-<rect x="83.8" y="134.3" width="15.2" height="51.7" rx="1.5" fill="#1a1f6c"><title>7%–7.5%: 2,035 loans</title></rect>
-<rect x="101.0" y="104.7" width="15.2" height="81.3" rx="1.5" fill="#1a1f6c"><title>7.5%–8%: 3,201 loans</title></rect>
-<rect x="118.2" y="154.8" width="15.2" height="31.2" rx="1.5" fill="#1a1f6c"><title>8%–8.5%: 1,229 loans</title></rect>
-<rect x="135.4" y="145.8" width="15.2" height="40.2" rx="1.5" fill="#1a1f6c"><title>8.5%–9%: 1,581 loans</title></rect>
-<rect x="152.6" y="161.2" width="15.2" height="24.8" rx="1.5" fill="#1a1f6c"><title>9%–9.5%: 974 loans</title></rect>
-<rect x="169.8" y="129.9" width="15.2" height="56.1" rx="1.5" fill="#1a1f6c"><title>9.5%–10%: 2,207 loans</title></rect>
-<rect x="187.0" y="134.2" width="15.2" height="51.8" rx="1.5" fill="#1a1f6c"><title>10%–10.5%: 2,038 loans</title></rect>
-<rect x="204.2" y="104.6" width="15.2" height="81.4" rx="1.5" fill="#1a1f6c"><title>10.5%–11%: 3,205 loans</title></rect>
-<rect x="221.4" y="30.0" width="15.2" height="156.0" rx="1.5" fill="#1a1f6c"><title>11%–11.5%: 6,139 loans</title></rect>
-<rect x="238.6" y="123.5" width="15.2" height="62.5" rx="1.5" fill="#1a1f6c"><title>11.5%–12%: 2,459 loans</title></rect>
-<rect x="255.8" y="145.6" width="15.2" height="40.4" rx="1.5" fill="#1a1f6c"><title>12%–12.5%: 1,588 loans</title></rect>
-<rect x="273.0" y="122.3" width="15.2" height="63.7" rx="1.5" fill="#1a1f6c"><title>12.5%–13%: 2,505 loans</title></rect>
-<rect x="290.2" y="127.7" width="15.2" height="58.3" rx="1.5" fill="#1a1f6c"><title>13%–13.5%: 2,294 loans</title></rect>
-<rect x="307.4" y="143.9" width="15.2" height="42.1" rx="1.5" fill="#1a1f6c"><title>13.5%–14%: 1,655 loans</title></rect>
-<rect x="324.6" y="152.4" width="15.2" height="33.6" rx="1.5" fill="#1a1f6c"><title>14%–14.5%: 1,324 loans</title></rect>
-<rect x="341.8" y="148.0" width="15.2" height="38.0" rx="1.5" fill="#1a1f6c"><title>14.5%–15%: 1,497 loans</title></rect>
-<rect x="359.0" y="160.1" width="15.2" height="25.9" rx="1.5" fill="#1a1f6c"><title>15%–15.5%: 1,019 loans</title></rect>
-<rect x="376.2" y="157.7" width="15.2" height="28.3" rx="1.5" fill="#1a1f6c"><title>15.5%–16%: 1,115 loans</title></rect>
-<rect x="393.4" y="163.7" width="15.2" height="22.3" rx="1.5" fill="#1a1f6c"><title>16%–16.5%: 876 loans</title></rect>
-<rect x="410.6" y="175.1" width="15.2" height="10.9" rx="1.5" fill="#1a1f6c"><title>16.5%–17%: 429 loans</title></rect>
-<rect x="427.8" y="178.7" width="15.2" height="7.3" rx="1.5" fill="#1a1f6c"><title>17%–17.5%: 289 loans</title></rect>
-<rect x="445.0" y="180.0" width="15.2" height="6.0" rx="1.5" fill="#1a1f6c"><title>17.5%–18%: 236 loans</title></rect>
-<rect x="462.2" y="182.0" width="15.2" height="4.0" rx="1.5" fill="#1a1f6c"><title>18%–18.5%: 158 loans</title></rect>
-<rect x="479.4" y="183.3" width="15.2" height="2.7" rx="1.5" fill="#1a1f6c"><title>18.5%–19%: 106 loans</title></rect>
-<rect x="496.6" y="182.9" width="15.2" height="3.1" rx="1.5" fill="#1a1f6c"><title>19%–19.5%: 121 loans</title></rect>
-<rect x="513.8" y="182.8" width="15.2" height="3.2" rx="1.5" fill="#1a1f6c"><title>19.5%–20%: 127 loans</title></rect>
+    <div class="col" style="display:flex;flex-direction:column">
+      <div class="lbl" style="margin:0 0 8px">Age</div>
+      <svg viewBox="0 0 540 230" width="100%" role="img" style="display:block;overflow:visible;font-family:Arial,sans-serif">
+<rect x="15.0" y="185.5" width="10.8" height="0.5" rx="1.5" fill="#1a1f6c"><title>Age 20: 17 applicants</title></rect>
+<rect x="27.6" y="147.7" width="10.8" height="38.3" rx="1.5" fill="#1a1f6c"><title>Age 21: 1,289 applicants</title></rect>
+<rect x="40.1" y="60.2" width="10.8" height="125.8" rx="1.5" fill="#1a1f6c"><title>Age 22: 4,236 applicants</title></rect>
+<rect x="52.7" y="30.0" width="10.8" height="156.0" rx="1.5" fill="#1a1f6c"><title>Age 23: 5,254 applicants</title></rect>
+<rect x="65.2" y="33.4" width="10.8" height="152.6" rx="1.5" fill="#1a1f6c"><title>Age 24: 5,138 applicants</title></rect>
+<rect x="77.8" y="52.2" width="10.8" height="133.8" rx="1.5" fill="#1a1f6c"><title>Age 25: 4,507 applicants</title></rect>
+<rect x="90.4" y="77.4" width="10.8" height="108.6" rx="1.5" fill="#1a1f6c"><title>Age 26: 3,659 applicants</title></rect>
+<rect x="102.9" y="94.1" width="10.8" height="91.9" rx="1.5" fill="#1a1f6c"><title>Age 27: 3,095 applicants</title></rect>
+<rect x="115.5" y="105.0" width="10.8" height="81.0" rx="1.5" fill="#1a1f6c"><title>Age 28: 2,728 applicants</title></rect>
+<rect x="128.0" y="113.1" width="10.8" height="72.9" rx="1.5" fill="#1a1f6c"><title>Age 29: 2,455 applicants</title></rect>
+<rect x="140.6" y="126.0" width="10.8" height="60.0" rx="1.5" fill="#1a1f6c"><title>Age 30: 2,021 applicants</title></rect>
+<rect x="153.2" y="137.2" width="10.8" height="48.8" rx="1.5" fill="#1a1f6c"><title>Age 31: 1,645 applicants</title></rect>
+<rect x="165.7" y="144.3" width="10.8" height="41.7" rx="1.5" fill="#1a1f6c"><title>Age 32: 1,403 applicants</title></rect>
+<rect x="178.3" y="149.2" width="10.8" height="36.8" rx="1.5" fill="#1a1f6c"><title>Age 33: 1,240 applicants</title></rect>
+<rect x="190.9" y="156.9" width="10.8" height="29.1" rx="1.5" fill="#1a1f6c"><title>Age 34: 980 applicants</title></rect>
+<rect x="203.4" y="160.9" width="10.8" height="25.1" rx="1.5" fill="#1a1f6c"><title>Age 35: 847 applicants</title></rect>
+<rect x="216.0" y="164.0" width="10.8" height="22.0" rx="1.5" fill="#1a1f6c"><title>Age 36: 740 applicants</title></rect>
+<rect x="228.5" y="166.2" width="10.8" height="19.8" rx="1.5" fill="#1a1f6c"><title>Age 37: 666 applicants</title></rect>
+<rect x="241.1" y="171.1" width="10.8" height="14.9" rx="1.5" fill="#1a1f6c"><title>Age 38: 503 applicants</title></rect>
+<rect x="253.7" y="174.4" width="10.8" height="11.6" rx="1.5" fill="#1a1f6c"><title>Age 39: 389 applicants</title></rect>
+<rect x="266.2" y="175.6" width="10.8" height="10.4" rx="1.5" fill="#1a1f6c"><title>Age 40: 349 applicants</title></rect>
+<rect x="278.8" y="177.0" width="10.8" height="9.0" rx="1.5" fill="#1a1f6c"><title>Age 41: 303 applicants</title></rect>
+<rect x="291.3" y="178.7" width="10.8" height="7.3" rx="1.5" fill="#1a1f6c"><title>Age 42: 247 applicants</title></rect>
+<rect x="303.9" y="179.6" width="10.8" height="6.4" rx="1.5" fill="#1a1f6c"><title>Age 43: 215 applicants</title></rect>
+<rect x="316.5" y="180.7" width="10.8" height="5.3" rx="1.5" fill="#1a1f6c"><title>Age 44: 177 applicants</title></rect>
+<rect x="329.0" y="182.0" width="10.8" height="4.0" rx="1.5" fill="#1a1f6c"><title>Age 45: 135 applicants</title></rect>
+<rect x="341.6" y="182.6" width="10.8" height="3.4" rx="1.5" fill="#1a1f6c"><title>Age 46: 114 applicants</title></rect>
+<rect x="354.1" y="182.7" width="10.8" height="3.3" rx="1.5" fill="#1a1f6c"><title>Age 47: 112 applicants</title></rect>
+<rect x="366.7" y="183.2" width="10.8" height="2.8" rx="1.5" fill="#1a1f6c"><title>Age 48: 93 applicants</title></rect>
+<rect x="379.3" y="184.2" width="10.8" height="1.8" rx="1.5" fill="#1a1f6c"><title>Age 49: 59 applicants</title></rect>
+<rect x="391.8" y="184.3" width="10.8" height="1.7" rx="1.5" fill="#1a1f6c"><title>Age 50: 56 applicants</title></rect>
+<rect x="404.4" y="184.6" width="10.8" height="1.4" rx="1.5" fill="#1a1f6c"><title>Age 51: 46 applicants</title></rect>
+<rect x="417.0" y="184.8" width="10.8" height="1.2" rx="1.5" fill="#1a1f6c"><title>Age 52: 42 applicants</title></rect>
+<rect x="429.5" y="185.0" width="10.8" height="1.0" rx="1.5" fill="#1a1f6c"><title>Age 53: 35 applicants</title></rect>
+<rect x="442.1" y="185.3" width="10.8" height="0.7" rx="1.5" fill="#1a1f6c"><title>Age 54: 24 applicants</title></rect>
+<rect x="454.6" y="185.3" width="10.8" height="0.7" rx="1.5" fill="#1a1f6c"><title>Age 55: 24 applicants</title></rect>
+<rect x="467.2" y="185.4" width="10.8" height="0.6" rx="1.5" fill="#1a1f6c"><title>Age 56: 20 applicants</title></rect>
+<rect x="479.8" y="185.5" width="10.8" height="0.5" rx="1.5" fill="#1a1f6c"><title>Age 57: 17 applicants</title></rect>
+<rect x="492.3" y="185.4" width="10.8" height="0.6" rx="1.5" fill="#1a1f6c"><title>Age 58: 20 applicants</title></rect>
+<rect x="504.9" y="185.6" width="10.8" height="0.4" rx="1.5" fill="#1a1f6c"><title>Age 59: 6 applicants</title></rect>
+<rect x="517.4" y="183.4" width="10.8" height="2.6" rx="1.5" fill="#1a1f6c"><title>Age 60+: 89 applicants</title></rect>
 <line x1="14" x2="530" y1="186" y2="186" stroke="#000"/>
-<text x="48.4" y="204" text-anchor="middle" font-size="12" fill="#333">6%</text>
-<text x="117.2" y="204" text-anchor="middle" font-size="12" fill="#333">8%</text>
-<text x="186.0" y="204" text-anchor="middle" font-size="12" fill="#333">10%</text>
-<text x="254.8" y="204" text-anchor="middle" font-size="12" fill="#333">12%</text>
-<text x="323.6" y="204" text-anchor="middle" font-size="12" fill="#333">14%</text>
-<text x="392.4" y="204" text-anchor="middle" font-size="12" fill="#333">16%</text>
-<text x="461.2" y="204" text-anchor="middle" font-size="12" fill="#333">18%</text>
-<text x="530.0" y="204" text-anchor="middle" font-size="12" fill="#333">20%</text>
-<line x1="220.7" x2="220.7" y1="24" y2="186" stroke="#ff5700" stroke-width="2.5"/>
-<text x="226.7" y="20" font-size="13" font-weight="700" fill="#000">Median 11.0%</text>
-<text x="272.0" y="226" text-anchor="middle" font-size="12" fill="#555">Interest rate (number of loans per 0.5-point range)</text>
-</svg>
+<text x="20.4" y="204" text-anchor="middle" font-size="12" fill="#333">20</text>
+<text x="146.0" y="204" text-anchor="middle" font-size="12" fill="#333">30</text>
+<text x="271.6" y="204" text-anchor="middle" font-size="12" fill="#333">40</text>
+<text x="397.2" y="204" text-anchor="middle" font-size="12" fill="#333">50</text>
+<text x="522.8" y="204" text-anchor="middle" font-size="12" fill="#333">60+</text>
+<line x1="95.7" x2="95.7" y1="24" y2="186" stroke="#ff5700" stroke-width="2.5"/>
+<text x="101.7" y="20" font-size="13" font-weight="700" fill="#000">Median 26 years</text>
+<text x="272.0" y="226" text-anchor="middle" font-size="12" fill="#555">Age (number of applicants per year; 60 and over grouped)</text></svg>
+      <p style="font-size:27px;line-height:1.3;margin-top:22px"><span class="o" style="font-weight:700">→</span> Applicants are young: <b>3 in 4</b> are 30 or younger.</p>
     </div>
   </div>
-  <div class="row" style="margin-top:22px;gap:24px;align-items:stretch">
-    <div class="card" style="flex:1.2;padding:16px 22px"><h3 style="font-size:19px">Work experience ≤ age − 16</h3><p class="muted" style="font-size:16px">Nobody works before 16, so every record was checked against this limit, using the original age.</p></div>
-    <div class="card blue" style="flex:1;padding:16px 22px"><div class="bignum" style="font-size:40px">0</div><p class="muted" style="font-size:15px">plausible records break the rule. Only the <b>5</b> impossible ages (100–125 yrs of experience) did, and were removed.</p></div>
-    <div class="card blue" style="flex:1;padding:16px 22px"><div class="bignum" style="font-size:40px">169</div><p class="muted" style="font-size:15px">valid records would have been wrongly flagged had we capped age at 48 first.</p></div>
-  </div>
-  <div class="foot"><span>02 · The data</span><span class="pg"></span></div>
-</section>
-
-<!-- 13c · EDA: HYPOTHESES VS DATA -->
-<section class="slide">
-  <img class="logo" src="" data-logo alt="CUNEF Universidad">
-  <div class="kicker">Looking at the data · hypotheses</div>
-  <h2>What we expected vs what the data shows.</h2>
-  <table class="dec" style="margin-top:18px">
-    <thead><tr><th>When…</th><th>We expected approvals to…</th><th>The data shows approvals…</th><th>Result</th></tr></thead>
-    <tbody>
-      <tr><td>There is a previous default</td><td><b style="color:var(--blue)">↓</b> go down, but not to zero</td><td><b style="color:var(--blue)">↓</b> drop to <b>0%</b> (45.2% without one)</td><td><span class="tag">Strict rule</span></td></tr>
-      <tr><td>Loan / income is higher</td><td><b style="color:var(--blue)">↓</b> go down</td><td><b class="o">↑</b> go <b>up</b>: 48% → <b>84%</b> past 0.25</td><td><span class="tag o">Contradicted</span></td></tr>
-      <tr><td>Interest rate is higher</td><td><b style="color:var(--blue)">↓</b> go down</td><td><b class="o">↑</b> go <b>up</b>: 9% (5–8%) → <b>66%</b> (16%+)</td><td><span class="tag o">Contradicted</span></td></tr>
-      <tr><td>Credit score is higher</td><td><b class="o">↑</b> go clearly up</td><td><b style="color:var(--blue)">↓</b> go <b>down</b>: 77% → <b>33%</b> (no prior default)</td><td><span class="tag o">Contradicted</span></td></tr>
-      <tr><td>Applicant is older / more experienced</td><td><b class="o">↑</b> go up</td><td><b style="color:var(--blue)">↓</b> go slightly <b>down</b>: 24% → <b>21%</b></td><td><span class="tag o">Contradicted</span></td></tr>
-      <tr><td>Gender or education changes</td><td>— not change much</td><td>— do not change (22.2% men and women)</td><td><span class="tag g">No link</span></td></tr>
-    </tbody>
-  </table>
-  <p class="muted" style="font-size:17px;margin-top:14px">Age, experience and credit history carry the same information (correlations 0.84–0.95), so only age is kept.</p>
-  <div class="src">EDA notebook, sections 3.10 – 3.12.5.</div>
   <div class="foot"><span>02 · The data</span><span class="pg"></span></div>
 </section>
 
@@ -524,7 +502,7 @@
   <img class="logo" src="" data-logo alt="CUNEF Universidad">
   <div class="kicker">03 · The models</div>
   <h2>Five models, same data, same rules</h2>
-  <ul class="toc"><li><span class="n">01</span>Logistic regression</li><li><span class="n">02</span>SVM</li><li><span class="n">03</span>CART (decision tree)</li><li><span class="n">04</span>Random forest</li><li><span class="n">05</span>XGBoost</li></ul>
+  <ul class="toc"><li><span class="n">01</span>Logistic Regression · Baseline Model</li><li><span class="n">02</span>SVM</li><li><span class="n">03</span>CART (decision tree)</li><li><span class="n">04</span>Random forest</li><li><span class="n">05</span>XGBoost</li></ul>
   <div class="foot"><span>03 · The models</span><span class="pg"></span></div>
 </section>
 
@@ -533,36 +511,28 @@
 
 <!-- MODEL 1 · HYPERPARAMETERS -->
 <section class="slide">
-  <img class="logo" src="" data-logo alt="CUNEF Universidad"><div class="sketch">Sketch</div>
-  <div class="kicker">Logistic regression · the model</div>
-  <h2>Linear model on the log-odds of approval.</h2>
-  <div class="row" style="margin-top:28px;gap:36px;flex:1;margin-bottom:40px">
-    <div style="flex:1.4;display:flex;flex-direction:column;gap:14px">
-      <div class="lbl" style="margin:0">Hyperparameters searched</div>
-      <table class="dec" style="margin-top:0">
-        <thead><tr><th>Hyperparameter</th><th>Range searched</th><th>Chosen</th></tr></thead>
-        <tbody><tr><td><code>C</code></td><td style="color:#999">…</td><td style="color:#999">…</td></tr><tr><td><code>penalty</code></td><td style="color:#999">…</td><td style="color:#999">…</td></tr></tbody>
-      </table>
-    </div>
-    <div style="flex:1;display:flex;flex-direction:column;gap:16px">
-      <div class="card" style="padding:18px 22px"><h3>How we searched</h3><p class="muted" style="font-size:18px">Grid search · PR-AUC · same 5 folds</p></div>
-      <div class="ph" style="flex:1"><span>CV result: PR-AUC (all / hard group) · ROC-AUC</span></div>
-    </div>
+  <img class="logo" src="" data-logo alt="CUNEF Universidad">
+  <div class="kicker">Logistic Regression · Baseline Model</div>
+  <h2>Validation: tuned on 5 folds, then cut off by cost.</h2>
+  <div class="row" style="margin-top:28px;gap:16px;align-items:stretch;flex:1;margin-bottom:34px">
+    <div class="card" style="flex:1;padding:26px 28px;display:flex;flex-direction:column"><div class="unit" style="margin:0 0 6px;color:var(--orange)">Step 1</div><h3 style="font-size:28px;margin-bottom:18px">Search</h3><div class="bignum" style="font-size:110px;color:var(--blue)">48</div><p style="font-size:24px;margin-top:10px">combinations<br>× 5 folds</p><p class="muted" style="font-size:20px;margin-top:auto">Grid search on PR-AUC</p></div><div style="flex:none;align-self:center;font-size:44px;color:#b9b2a3">→</div><div class="card blue" style="flex:1;padding:26px 28px;display:flex;flex-direction:column"><div class="unit" style="margin:0 0 6px;color:var(--orange)">Step 2</div><h3 style="font-size:28px;margin-bottom:18px">Best settings</h3><div style="display:flex;flex-direction:column;gap:14px;flex:1;justify-content:space-between"><div><div class="muted" style="font-size:17px;text-transform:uppercase;letter-spacing:.06em">C</div><div style="font-size:36px;font-weight:700;line-height:1.1">0.1</div></div><div><div class="muted" style="font-size:17px;text-transform:uppercase;letter-spacing:.06em">Regularisation</div><div style="font-size:36px;font-weight:700;line-height:1.1">L2</div></div><div><div class="muted" style="font-size:17px;text-transform:uppercase;letter-spacing:.06em">Class weights</div><div style="font-size:36px;font-weight:700;line-height:1.1">None</div></div><div><div class="muted" style="font-size:17px;text-transform:uppercase;letter-spacing:.06em">Income</div><div style="font-size:36px;font-weight:700;line-height:1.1">Logarithm</div></div></div></div><div style="flex:none;align-self:center;font-size:44px;color:#b9b2a3">→</div><div class="card" style="flex:1;padding:26px 28px;display:flex;flex-direction:column"><div class="unit" style="margin:0 0 6px;color:var(--orange)">Step 3</div><h3 style="font-size:28px;margin-bottom:18px">Threshold</h3><div class="bignum o" style="font-size:130px">0.83</div><p class="muted" style="font-size:21px;margin-top:auto">Lowest cost when 1 wrong approval = 9 wrong rejections</p></div>
   </div>
   <div class="foot"><span>03 · The models · Logistic regression</span><span class="pg"></span></div>
 </section>
 
-<!-- MODEL 1 · THRESHOLD -->
+<!-- MODEL 1 · TEST -->
 <section class="slide">
-  <img class="logo" src="" data-logo alt="CUNEF Universidad"><div class="sketch">Sketch</div>
-  <div class="kicker">Logistic regression · decision threshold</div>
-  <h2>The cut-off is set by cost, not by 0.5.</h2>
-  <div class="row" style="margin-top:26px;gap:36px;flex:1;margin-bottom:40px">
-    <div class="ph" style="flex:1.5"><span>Chart: cost per application vs threshold<br>(1 wrong approval = 9 wrong rejections)</span></div>
-    <div style="flex:1;display:flex;flex-direction:column;gap:16px">
-      <div class="card" style="padding:18px 22px"><div class="unit" style="margin:0 0 6px">Chosen threshold</div><div class="bignum o" style="font-size:60px">0.__</div></div>
-      <div class="ph" style="flex:1"><span>At this threshold (CV):<br>wrong approvals · wrong rejections · % approved</span></div>
-      <div class="ph" style="min-height:70px"><span>Sensitivity: threshold for ratios 1, 3, 5, 9, 15</span></div>
+  <img class="logo" src="" data-logo alt="CUNEF Universidad">
+  <div class="kicker">Logistic Regression · Baseline Model</div>
+  <h2>15 wrong approvals in 8,999, but it finds only 26% of approvals.</h2>
+  <div class="row" style="margin-top:22px;gap:44px;align-items:flex-start">
+    <div style="flex:none"><div style="display:grid;grid-template-columns:120px 175px 175px;grid-template-rows:36px 120px 120px;gap:4px;font-size:15px">
+        <div></div><div style="display:flex;align-items:end;justify-content:center;font-weight:700">Model: reject</div><div style="display:flex;align-items:end;justify-content:center;font-weight:700">Model: approve</div>
+        <div style="display:flex;align-items:center;font-weight:700">Recorded:<br>rejected</div><div style="background:#e9e7f1;color:#1a1f6c;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:38px">6,984</b><span style="font-size:15px">correct</span></div><div style="background:#ff5700;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:38px">15</b><span style="font-size:15px">wrong approvals</span></div>
+        <div style="display:flex;align-items:center;font-weight:700">Recorded:<br>approved</div><div style="background:#f0ece8;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:38px">1,478</b><span style="font-size:15px">to an analyst</span></div><div style="background:#1a1f6c;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:38px">522</b><span style="font-size:15px">correctly recommended</span></div>
+      </div><p class="muted" style="font-size:14px;margin-top:8px">8,999 test applications the model never saw: 2,000 approved, 6,999 rejected.</p></div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:18px">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px 22px"><div style="border-top:4px solid #1a1f6c;padding:10px 4px 0"><div class="unit" style="margin:0;font-size:13px">PR-AUC</div><div style="font-size:34px;font-weight:700;color:#1a1f6c">0.811</div></div><div style="border-top:4px solid #1a1f6c;padding:10px 4px 0"><div class="unit" style="margin:0;font-size:13px">ROC-AUC</div><div style="font-size:34px;font-weight:700;color:#1a1f6c">0.935</div></div><div style="border-top:4px solid #1a1f6c;padding:10px 4px 0"><div class="unit" style="margin:0;font-size:13px">ROC-AUC no prev. default</div><div style="font-size:34px;font-weight:700;color:#1a1f6c">0.812</div></div><div style="border-top:4px solid #ff5700;padding:10px 4px 0"><div class="unit" style="margin:0;font-size:13px">Precision</div><div style="font-size:34px;font-weight:700;color:#ff5700">0.972</div></div><div style="border-top:4px solid #ff5700;padding:10px 4px 0"><div class="unit" style="margin:0;font-size:13px">Recall</div><div style="font-size:34px;font-weight:700;color:#ff5700">0.261</div></div><div style="border-top:4px solid #d6d1c4;padding:10px 4px 0"><div class="unit" style="margin:0;font-size:13px">Cost / application</div><div style="font-size:34px;font-weight:700;color:#111">0.179</div></div></div>
     </div>
   </div>
   <div class="foot"><span>03 · The models · Logistic regression</span><span class="pg"></span></div>
@@ -570,15 +540,16 @@
 
 <!-- MODEL 1 · WEIGHTS -->
 <section class="slide">
-  <img class="logo" src="" data-logo alt="CUNEF Universidad"><div class="sketch">Sketch</div>
-  <div class="kicker">Logistic regression · what the model learned</div>
-  <h2>Which variables drive the decision, and what they mean.</h2>
-  <div class="row" style="margin-top:26px;gap:36px;flex:1;margin-bottom:40px">
-    <div class="ph" style="flex:1.3"><span>Chart: Coefficients (odds ratios)<br>top variables, sorted</span></div>
-    <div style="flex:1;display:flex;flex-direction:column;gap:14px">
-      <div class="ph" style="flex:1"><span>Variable 1: effect + business meaning</span></div>
-      <div class="ph" style="flex:1"><span>Variable 2: effect + business meaning</span></div>
-      <div class="ph" style="flex:1"><span>Variable 3: effect + business meaning</span></div>
+  <img class="logo" src="" data-logo alt="CUNEF Universidad">
+  <div class="kicker">Logistic Regression · Baseline Model</div>
+  <h2>A previous default decides; then home and loan size.</h2>
+  <div class="row" style="margin-top:18px;gap:30px;align-items:stretch">
+    <div style="flex:1.5"><svg viewBox="0 0 678 434" width="100%" style="max-height:440px;font-family:Arial,sans-serif"><text x="462.79999999999995" y="16" text-anchor="end" font-size="14" fill="#444">← fewer approvals</text><text x="478.79999999999995" y="16" font-size="14" fill="#444">more approvals →</text><text x="238" y="52.0" text-anchor="end" font-size="16" fill="#111">Loan / income (per SD)</text><rect x="470.8" y="37" width="104.9" height="20" fill="#1a1f6c"/><text x="581.7" y="52.0" text-anchor="start" font-size="15" font-weight="400" fill="#111">+1.14</text><text x="238" y="86.0" text-anchor="end" font-size="16" fill="#111">Intent: debt consolidation</text><rect x="470.8" y="71" width="90.7" height="20" fill="#1a1f6c"/><text x="567.5" y="86.0" text-anchor="start" font-size="15" font-weight="400" fill="#111">+0.99</text><text x="238" y="120.0" text-anchor="end" font-size="16" fill="#111">Intent: home improvement</text><rect x="470.8" y="105" width="85.0" height="20" fill="#1a1f6c"/><text x="561.8" y="120.0" text-anchor="start" font-size="15" font-weight="400" fill="#111">+0.92</text><text x="238" y="154.0" text-anchor="end" font-size="16" fill="#111">Intent: medical</text><rect x="470.8" y="139" width="69.0" height="20" fill="#1a1f6c"/><text x="545.8" y="154.0" text-anchor="start" font-size="15" font-weight="400" fill="#111">+0.75</text><text x="238" y="188.0" text-anchor="end" font-size="16" fill="#111">Intent: personal</text><rect x="470.8" y="173" width="25.7" height="20" fill="#1a1f6c"/><text x="502.5" y="188.0" text-anchor="start" font-size="15" font-weight="400" fill="#111">+0.28</text><text x="238" y="222.0" text-anchor="end" font-size="16" fill="#111">Intent: venture</text><rect x="452.9" y="207" width="17.9" height="20" fill="#ff5700"/><text x="446.9" y="222.0" text-anchor="end" font-size="15" font-weight="400" fill="#111">−0.20</text><text x="238" y="256.0" text-anchor="end" font-size="16" fill="#111">Loan amount (per SD)</text><rect x="436.7" y="241" width="34.1" height="20" fill="#ff5700"/><text x="430.7" y="256.0" text-anchor="end" font-size="15" font-weight="400" fill="#111">−0.37</text><text x="238" y="290.0" text-anchor="end" font-size="16" fill="#111">Credit score (per SD)</text><rect x="430.0" y="275" width="40.8" height="20" fill="#ff5700"/><text x="424.0" y="290.0" text-anchor="end" font-size="15" font-weight="400" fill="#111">−0.44</text><text x="238" y="324.0" text-anchor="end" font-size="16" fill="#111">Home: mortgage</text><rect x="387.8" y="309" width="83.0" height="20" fill="#ff5700"/><text x="395.8" y="324.0" text-anchor="start" font-size="15" font-weight="700" fill="#fff">−0.90</text><text x="238" y="358.0" text-anchor="end" font-size="16" fill="#111">Home: own</text><rect x="282.6" y="343" width="188.2" height="20" fill="#ff5700"/><text x="290.6" y="358.0" text-anchor="start" font-size="15" font-weight="700" fill="#fff">−2.05</text><text x="238" y="392.0" text-anchor="end" font-size="16" fill="#111">Previous default: yes</text><rect x="250.0" y="377" width="220.8" height="20" fill="#ff5700"/><path d="M268.0,374 l8,26 M278.0,374 l8,26" stroke="#fff" stroke-width="4"/><text x="478.79999999999995" y="392.0" font-size="16" font-weight="700" fill="#111">−7.62</text><line x1="470.79999999999995" y1="26" x2="470.79999999999995" y2="406" stroke="#111" stroke-width="1.5"/><text x="250" y="428" font-size="13" fill="#444">Coefficient (log-odds). Education, age and income ≈ 0. Reference: renting, education loan.</text></svg></div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:12px">
+      <div class="card" style="padding:14px 20px;flex:1"><h3 style="font-size:20px;margin-bottom:4px">Previous default</h3><p style="font-size:17px">Practically always rejected.</p></div>
+      <div class="card" style="padding:14px 20px;flex:1"><h3 style="font-size:20px;margin-bottom:4px">Owning the home or a mortgage</h3><p style="font-size:17px">Approved less often than renters.</p></div>
+      <div class="card blue" style="padding:14px 20px;flex:1"><h3 style="font-size:20px;margin-bottom:4px">Loan / income</h3><p style="font-size:17px">The higher the burden, the more approvals: the label is the bank’s decision, not repayment.</p></div>
+      <div class="card" style="padding:14px 20px;flex:1"><h3 style="font-size:20px;margin-bottom:4px">Loan purpose</h3><p style="font-size:17px">Debt consolidation, home improvement and medical are approved more than education.</p></div>
     </div>
   </div>
   <div class="foot"><span>03 · The models · Logistic regression</span><span class="pg"></span></div>
@@ -590,7 +561,7 @@
 <!-- MODEL 2 · HYPERPARAMETERS -->
 <section class="slide">
   <img class="logo" src="" data-logo alt="CUNEF Universidad"><div class="sketch">Sketch</div>
-  <div class="kicker">SVM · the model</div>
+  <div class="kicker">SVM</div>
   <h2>Maximum-margin classifier.</h2>
   <div class="row" style="margin-top:28px;gap:36px;flex:1;margin-bottom:40px">
     <div style="flex:1.4;display:flex;flex-direction:column;gap:14px">
@@ -611,7 +582,7 @@
 <!-- MODEL 2 · THRESHOLD -->
 <section class="slide">
   <img class="logo" src="" data-logo alt="CUNEF Universidad"><div class="sketch">Sketch</div>
-  <div class="kicker">SVM · decision threshold</div>
+  <div class="kicker">SVM</div>
   <h2>The cut-off is set by cost, not by 0.5.</h2>
   <div class="row" style="margin-top:26px;gap:36px;flex:1;margin-bottom:40px">
     <div class="ph" style="flex:1.5"><span>Chart: cost per application vs threshold<br>(1 wrong approval = 9 wrong rejections)</span></div>
@@ -627,7 +598,7 @@
 <!-- MODEL 2 · WEIGHTS -->
 <section class="slide">
   <img class="logo" src="" data-logo alt="CUNEF Universidad"><div class="sketch">Sketch</div>
-  <div class="kicker">SVM · what the model learned</div>
+  <div class="kicker">SVM</div>
   <h2>Which variables drive the decision, and what they mean.</h2>
   <div class="row" style="margin-top:26px;gap:36px;flex:1;margin-bottom:40px">
     <div class="ph" style="flex:1.3"><span>Chart: Coefficients (linear kernel) or permutation importance<br>top variables, sorted</span></div>
@@ -645,36 +616,28 @@
 
 <!-- MODEL 3 · HYPERPARAMETERS -->
 <section class="slide">
-  <img class="logo" src="" data-logo alt="CUNEF Universidad"><div class="sketch">Sketch</div>
-  <div class="kicker">CART (decision tree) · the model</div>
-  <h2>One tree of yes/no splits.</h2>
-  <div class="row" style="margin-top:28px;gap:36px;flex:1;margin-bottom:40px">
-    <div style="flex:1.4;display:flex;flex-direction:column;gap:14px">
-      <div class="lbl" style="margin:0">Hyperparameters searched</div>
-      <table class="dec" style="margin-top:0">
-        <thead><tr><th>Hyperparameter</th><th>Range searched</th><th>Chosen</th></tr></thead>
-        <tbody><tr><td><code>max_depth</code></td><td style="color:#999">…</td><td style="color:#999">…</td></tr><tr><td><code>min_samples_leaf</code></td><td style="color:#999">…</td><td style="color:#999">…</td></tr><tr><td><code>ccp_alpha</code></td><td style="color:#999">…</td><td style="color:#999">…</td></tr></tbody>
-      </table>
-    </div>
-    <div style="flex:1;display:flex;flex-direction:column;gap:16px">
-      <div class="card" style="padding:18px 22px"><h3>How we searched</h3><p class="muted" style="font-size:18px">Grid search · PR-AUC · same 5 folds</p></div>
-      <div class="ph" style="flex:1"><span>CV result: PR-AUC (all / hard group) · ROC-AUC</span></div>
-    </div>
+  <img class="logo" src="" data-logo alt="CUNEF Universidad">
+  <div class="kicker">CART (decision tree)</div>
+  <h2>Validation: tuned on 5 folds, then cut off by cost.</h2>
+  <div class="row" style="margin-top:28px;gap:16px;align-items:stretch;flex:1;margin-bottom:34px">
+    <div class="card" style="flex:1;padding:26px 28px;display:flex;flex-direction:column"><div class="unit" style="margin:0 0 6px;color:var(--orange)">Step 1</div><h3 style="font-size:28px;margin-bottom:18px">Search</h3><div class="bignum" style="font-size:110px;color:var(--blue)">288</div><p style="font-size:24px;margin-top:10px">combinations<br>× 5 folds</p><p class="muted" style="font-size:20px;margin-top:auto">Grid search on PR-AUC</p></div><div style="flex:none;align-self:center;font-size:44px;color:#b9b2a3">→</div><div class="card blue" style="flex:1;padding:26px 28px;display:flex;flex-direction:column"><div class="unit" style="margin:0 0 6px;color:var(--orange)">Step 2</div><h3 style="font-size:28px;margin-bottom:18px">Best settings</h3><div style="display:flex;flex-direction:column;gap:14px;flex:1;justify-content:space-between"><div><div class="muted" style="font-size:17px;text-transform:uppercase;letter-spacing:.06em">Min. leaf size</div><div style="font-size:36px;font-weight:700;line-height:1.1">20</div></div><div><div class="muted" style="font-size:17px;text-transform:uppercase;letter-spacing:.06em">Pruning (ccp_alpha)</div><div style="font-size:36px;font-weight:700;line-height:1.1">0.0001</div></div><div><div class="muted" style="font-size:17px;text-transform:uppercase;letter-spacing:.06em">Max. depth</div><div style="font-size:36px;font-weight:700;line-height:1.1">None</div></div><div><div class="muted" style="font-size:17px;text-transform:uppercase;letter-spacing:.06em">Result</div><div style="font-size:36px;font-weight:700;line-height:1.1">125 leaves</div></div></div></div><div style="flex:none;align-self:center;font-size:44px;color:#b9b2a3">→</div><div class="card" style="flex:1;padding:26px 28px;display:flex;flex-direction:column"><div class="unit" style="margin:0 0 6px;color:var(--orange)">Step 3</div><h3 style="font-size:28px;margin-bottom:18px">Threshold</h3><div class="bignum o" style="font-size:130px">0.96</div><p class="muted" style="font-size:21px;margin-top:auto">Lowest cost when 1 wrong approval = 9 wrong rejections</p></div>
   </div>
   <div class="foot"><span>03 · The models · CART (decision tree)</span><span class="pg"></span></div>
 </section>
 
-<!-- MODEL 3 · THRESHOLD -->
+<!-- MODEL 3 · TEST -->
 <section class="slide">
-  <img class="logo" src="" data-logo alt="CUNEF Universidad"><div class="sketch">Sketch</div>
-  <div class="kicker">CART (decision tree) · decision threshold</div>
-  <h2>The cut-off is set by cost, not by 0.5.</h2>
-  <div class="row" style="margin-top:26px;gap:36px;flex:1;margin-bottom:40px">
-    <div class="ph" style="flex:1.5"><span>Chart: cost per application vs threshold<br>(1 wrong approval = 9 wrong rejections)</span></div>
-    <div style="flex:1;display:flex;flex-direction:column;gap:16px">
-      <div class="card" style="padding:18px 22px"><div class="unit" style="margin:0 0 6px">Chosen threshold</div><div class="bignum o" style="font-size:60px">0.__</div></div>
-      <div class="ph" style="flex:1"><span>At this threshold (CV):<br>wrong approvals · wrong rejections · % approved</span></div>
-      <div class="ph" style="min-height:70px"><span>Sensitivity: threshold for ratios 1, 3, 5, 9, 15</span></div>
+  <img class="logo" src="" data-logo alt="CUNEF Universidad">
+  <div class="kicker">CART (decision tree)</div>
+  <h2>1 wrong approval in 8,999, and it finds 44% of approvals.</h2>
+  <div class="row" style="margin-top:22px;gap:44px;align-items:flex-start">
+    <div style="flex:none"><div style="display:grid;grid-template-columns:120px 175px 175px;grid-template-rows:36px 120px 120px;gap:4px;font-size:15px">
+        <div></div><div style="display:flex;align-items:end;justify-content:center;font-weight:700">Model: reject</div><div style="display:flex;align-items:end;justify-content:center;font-weight:700">Model: approve</div>
+        <div style="display:flex;align-items:center;font-weight:700">Recorded:<br>rejected</div><div style="background:#e9e7f1;color:#1a1f6c;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:38px">6,998</b><span style="font-size:15px">correct</span></div><div style="background:#ff5700;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:38px">1</b><span style="font-size:15px">wrong approvals</span></div>
+        <div style="display:flex;align-items:center;font-weight:700">Recorded:<br>approved</div><div style="background:#f0ece8;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:38px">1,119</b><span style="font-size:15px">to an analyst</span></div><div style="background:#1a1f6c;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:38px">881</b><span style="font-size:15px">correctly recommended</span></div>
+      </div><p class="muted" style="font-size:14px;margin-top:8px">8,999 test applications the model never saw: 2,000 approved, 6,999 rejected.</p></div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:18px">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px 22px"><div style="border-top:4px solid #1a1f6c;padding:10px 4px 0"><div class="unit" style="margin:0;font-size:13px">PR-AUC</div><div style="font-size:34px;font-weight:700;color:#1a1f6c">0.854</div></div><div style="border-top:4px solid #1a1f6c;padding:10px 4px 0"><div class="unit" style="margin:0;font-size:13px">ROC-AUC</div><div style="font-size:34px;font-weight:700;color:#1a1f6c">0.946</div></div><div style="border-top:4px solid #1a1f6c;padding:10px 4px 0"><div class="unit" style="margin:0;font-size:13px">ROC-AUC no prev. default</div><div style="font-size:34px;font-weight:700;color:#1a1f6c">0.845</div></div><div style="border-top:4px solid #ff5700;padding:10px 4px 0"><div class="unit" style="margin:0;font-size:13px">Precision</div><div style="font-size:34px;font-weight:700;color:#ff5700">0.999</div></div><div style="border-top:4px solid #ff5700;padding:10px 4px 0"><div class="unit" style="margin:0;font-size:13px">Recall</div><div style="font-size:34px;font-weight:700;color:#ff5700">0.440</div></div><div style="border-top:4px solid #d6d1c4;padding:10px 4px 0"><div class="unit" style="margin:0;font-size:13px">Cost / application</div><div style="font-size:34px;font-weight:700;color:#111">0.125</div></div></div>
     </div>
   </div>
   <div class="foot"><span>03 · The models · CART (decision tree)</span><span class="pg"></span></div>
@@ -682,15 +645,36 @@
 
 <!-- MODEL 3 · WEIGHTS -->
 <section class="slide">
-  <img class="logo" src="" data-logo alt="CUNEF Universidad"><div class="sketch">Sketch</div>
-  <div class="kicker">CART (decision tree) · what the model learned</div>
-  <h2>Which variables drive the decision, and what they mean.</h2>
-  <div class="row" style="margin-top:26px;gap:36px;flex:1;margin-bottom:40px">
-    <div class="ph" style="flex:1.3"><span>Chart: Splits of the tree and feature importance<br>top variables, sorted</span></div>
-    <div style="flex:1;display:flex;flex-direction:column;gap:14px">
-      <div class="ph" style="flex:1"><span>Variable 1: effect + business meaning</span></div>
-      <div class="ph" style="flex:1"><span>Variable 2: effect + business meaning</span></div>
-      <div class="ph" style="flex:1"><span>Variable 3: effect + business meaning</span></div>
+  <img class="logo" src="" data-logo alt="CUNEF Universidad">
+  <div class="kicker">CART (decision tree)</div>
+  <h2>The first splits read as rules a credit officer would recognise.</h2>
+  <div class="row" style="margin-top:20px;gap:30px;align-items:stretch">
+    <div style="flex:1.6"><div style="display:flex;flex-direction:column;align-items:center;gap:0">
+  <div style="background:#fff;border:2px solid #1a1f6c;color:#111;padding:12px 14px;font-size:19px;text-align:center;line-height:1.25"><b>Previous default?</b></div>
+  <div style="display:flex;gap:26px;width:100%;margin-top:6px">
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center"><div style="font-size:15px;color:#444;text-align:center;margin:6px 0">no</div>
+      <div style="background:#fff;border:2px solid #1a1f6c;color:#111;padding:12px 14px;font-size:19px;text-align:center;line-height:1.25"><b>Loan / income ≤ 0.24?</b></div>
+      <div style="display:flex;gap:14px;width:100%;margin-top:6px">
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center"><div style="font-size:15px;color:#444;text-align:center;margin:6px 0">yes</div>
+          <div style="background:#fff;border:2px solid #1a1f6c;color:#111;padding:12px 14px;font-size:19px;text-align:center;line-height:1.25"><b>Income ≤ $24.5k?</b></div>
+          <div style="display:flex;gap:8px;margin-top:6px;width:100%">
+            <div style="flex:1"><div style="font-size:15px;color:#444;text-align:center;margin:6px 0">yes, ratio &gt; 0.12</div><div style="background:#1a1f6c;color:#fff;border:2px solid #1a1f6c;padding:12px 14px;font-size:19px;text-align:center;line-height:1.25">Approved</div></div>
+            <div style="flex:1"><div style="font-size:15px;color:#444;text-align:center;margin:6px 0">no</div><div style="background:#f0ece8;color:#111;border:2px solid #d6d1c4;padding:12px 14px;font-size:19px;text-align:center;line-height:1.25">Split on income again …</div></div>
+          </div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center"><div style="font-size:15px;color:#444;text-align:center;margin:6px 0">no</div>
+          <div style="background:#fff;border:2px solid #1a1f6c;color:#111;padding:12px 14px;font-size:19px;text-align:center;line-height:1.25"><b>Mortgage? Own?</b></div>
+          <div style="margin-top:6px;width:100%"><div style="font-size:15px;color:#444;text-align:center;margin:6px 0">then</div><div style="background:#f0ece8;color:#111;border:2px solid #d6d1c4;padding:12px 14px;font-size:19px;text-align:center;line-height:1.25">Loan purpose: medical? …</div></div>
+        </div>
+      </div>
+    </div>
+    <div style="flex:none;width:170px;display:flex;flex-direction:column;align-items:center"><div style="font-size:15px;color:#444;text-align:center;margin:6px 0">yes</div><div style="background:#ff5700;color:#fff;border:2px solid #ff5700;padding:12px 14px;font-size:19px;text-align:center;line-height:1.25"><b>Rejected</b><br><span style="font-size:13px">pure leaf</span></div></div>
+  </div>
+</div><p class="muted" style="font-size:14px;margin-top:10px">First levels of the tuned tree (125 leaves, depth 22). "…" = branch continues.</p></div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:12px">
+      <div class="card" style="padding:14px 20px;flex:1"><h3 style="font-size:20px;margin-bottom:4px">Same variables as the linear model</h3><p style="font-size:17px">Previous default, loan / income, income, home ownership, loan purpose.</p></div>
+      <div class="card blue" style="padding:14px 20px;flex:1"><h3 style="font-size:20px;margin-bottom:4px">…but combined</h3><p style="font-size:17px">Income only matters below a 0.24 ratio; home ownership only above it. A linear model cannot do this.</p></div>
+      <div class="card" style="padding:14px 20px;flex:1"><h3 style="font-size:20px;margin-bottom:4px">Education never used</h3><p style="font-size:17px">Its 4 columns have importance 0, as in the EDA (Cramér’s V 0.007).</p></div>
     </div>
   </div>
   <div class="foot"><span>03 · The models · CART (decision tree)</span><span class="pg"></span></div>
@@ -702,7 +686,7 @@
 <!-- MODEL 4 · HYPERPARAMETERS -->
 <section class="slide">
   <img class="logo" src="" data-logo alt="CUNEF Universidad"><div class="sketch">Sketch</div>
-  <div class="kicker">Random forest · the model</div>
+  <div class="kicker">Random forest</div>
   <h2>Many trees on resampled data, averaged.</h2>
   <div class="row" style="margin-top:28px;gap:36px;flex:1;margin-bottom:40px">
     <div style="flex:1.4;display:flex;flex-direction:column;gap:14px">
@@ -723,7 +707,7 @@
 <!-- MODEL 4 · THRESHOLD -->
 <section class="slide">
   <img class="logo" src="" data-logo alt="CUNEF Universidad"><div class="sketch">Sketch</div>
-  <div class="kicker">Random forest · decision threshold</div>
+  <div class="kicker">Random forest</div>
   <h2>The cut-off is set by cost, not by 0.5.</h2>
   <div class="row" style="margin-top:26px;gap:36px;flex:1;margin-bottom:40px">
     <div class="ph" style="flex:1.5"><span>Chart: cost per application vs threshold<br>(1 wrong approval = 9 wrong rejections)</span></div>
@@ -739,7 +723,7 @@
 <!-- MODEL 4 · WEIGHTS -->
 <section class="slide">
   <img class="logo" src="" data-logo alt="CUNEF Universidad"><div class="sketch">Sketch</div>
-  <div class="kicker">Random forest · what the model learned</div>
+  <div class="kicker">Random forest</div>
   <h2>Which variables drive the decision, and what they mean.</h2>
   <div class="row" style="margin-top:26px;gap:36px;flex:1;margin-bottom:40px">
     <div class="ph" style="flex:1.3"><span>Chart: Feature importance (permutation)<br>top variables, sorted</span></div>
@@ -758,7 +742,7 @@
 <!-- MODEL 5 · HYPERPARAMETERS -->
 <section class="slide">
   <img class="logo" src="" data-logo alt="CUNEF Universidad"><div class="sketch">Sketch</div>
-  <div class="kicker">XGBoost · the model</div>
+  <div class="kicker">XGBoost</div>
   <h2>Trees built one after another, each fixing the last.</h2>
   <div class="row" style="margin-top:28px;gap:36px;flex:1;margin-bottom:40px">
     <div style="flex:1.4;display:flex;flex-direction:column;gap:14px">
@@ -779,7 +763,7 @@
 <!-- MODEL 5 · THRESHOLD -->
 <section class="slide">
   <img class="logo" src="" data-logo alt="CUNEF Universidad"><div class="sketch">Sketch</div>
-  <div class="kicker">XGBoost · decision threshold</div>
+  <div class="kicker">XGBoost</div>
   <h2>The cut-off is set by cost, not by 0.5.</h2>
   <div class="row" style="margin-top:26px;gap:36px;flex:1;margin-bottom:40px">
     <div class="ph" style="flex:1.5"><span>Chart: cost per application vs threshold<br>(1 wrong approval = 9 wrong rejections)</span></div>
@@ -795,7 +779,7 @@
 <!-- MODEL 5 · WEIGHTS -->
 <section class="slide">
   <img class="logo" src="" data-logo alt="CUNEF Universidad"><div class="sketch">Sketch</div>
-  <div class="kicker">XGBoost · what the model learned</div>
+  <div class="kicker">XGBoost</div>
   <h2>Which variables drive the decision, and what they mean.</h2>
   <div class="row" style="margin-top:26px;gap:36px;flex:1;margin-bottom:40px">
     <div class="ph" style="flex:1.3"><span>Chart: Feature importance (gain / SHAP)<br>top variables, sorted</span></div>
@@ -813,27 +797,38 @@
 
 <!-- TEST COMPARISON -->
 <section class="slide">
-  <img class="logo" src="" data-logo alt="CUNEF Universidad"><div class="sketch">Sketch</div>
+  <img class="logo" src="" data-logo alt="CUNEF Universidad"><div class="sketch">Draft</div>
   <div class="kicker">Test set · all models</div>
-  <h2>8,999 applications the models never saw.</h2>
-  <table class="dec" style="margin-top:22px">
-    <thead><tr><th>Model</th><th>PR-AUC</th><th>PR-AUC hard group</th><th>Precision</th><th>Recall</th><th>Wrong approvals</th><th>Cost / application</th></tr></thead>
-    <tbody><tr><td>Logistic regression</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td></tr><tr><td>SVM</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td></tr><tr><td>CART (decision tree)</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td></tr><tr><td>Random forest</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td></tr><tr><td>XGBoost</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td></tr></tbody>
+  <h2>XGBoost first on 8,999 unseen applications.</h2>
+  <table class="dec tlg" style="margin-top:26px">
+    <thead><tr><th>Model</th><th>Threshold</th><th>PR-AUC</th><th>ROC-AUC no prev. default</th><th>Precision</th><th>Recall</th><th>Wrong approvals</th><th>Cost / application</th></tr></thead>
+    <tbody><tr><td>Logistic regression</td><td>0.83</td><td>0.811</td><td>0.812</td><td>0.972</td><td>0.26</td><td>15</td><td>0.179</td></tr><tr><td>SVM</td><td>0.93</td><td>0.842</td><td>0.826</td><td>0.987</td><td>0.35</td><td>9</td><td>0.153</td></tr><tr><td>CART (decision tree)</td><td>0.96</td><td>0.854</td><td>0.845</td><td style="color:var(--orange);font-weight:700">0.999</td><td>0.44</td><td style="color:var(--orange);font-weight:700">1</td><td>0.125</td></tr><tr><td>Random forest</td><td>0.93</td><td>0.887</td><td>0.880</td><td>0.998</td><td>0.44</td><td>2</td><td>0.127</td></tr><tr><td>XGBoost</td><td>0.92</td><td style="color:var(--orange);font-weight:700">0.898</td><td style="color:var(--orange);font-weight:700">0.893</td><td style="color:var(--orange);font-weight:700">0.999</td><td style="color:var(--orange);font-weight:700">0.46</td><td style="color:var(--orange);font-weight:700">1</td><td style="color:var(--orange);font-weight:700">0.121</td></tr></tbody>
   </table>
-  <p class="muted" style="font-size:17px;margin-top:12px">Each model at its own cost-based threshold. Best value per column highlighted.</p>
+  <p class="muted" style="font-size:17px;margin-top:14px">Each model at its own cost-based threshold · best value per column in orange.</p>
   <div class="foot"><span>04 · Best model and business impact</span><span class="pg"></span></div>
 </section>
 
 <!-- BEST MODEL -->
 <section class="slide">
-  <img class="logo" src="" data-logo alt="CUNEF Universidad"><div class="sketch">Sketch</div>
-  <div class="kicker">The best model</div>
-  <h2>[Model] wins on cost and stays explainable.</h2>
-  <div class="row" style="margin-top:26px;gap:36px;flex:1;margin-bottom:40px">
-    <div class="ph" style="flex:1"><span>Confusion matrix on test<br>(approved / rejected × predicted)</span></div>
-    <div style="flex:1;display:flex;flex-direction:column;gap:14px">
-      <div class="ph" style="flex:1"><span>Why this one: cost, PR-AUC, hard group</span></div>
-      <div class="ph" style="flex:1"><span>How explainable: what an analyst can read from it</span></div>
+  <img class="logo" src="" data-logo alt="CUNEF Universidad"><div class="sketch">Draft</div>
+  <div class="kicker">The best model · XGBoost</div>
+  <h2>Only 1 wrong recommendation among 924 approvals.</h2>
+  <div class="row" style="margin-top:26px;gap:44px;align-items:flex-start">
+    <div style="flex:none">
+      <div style="display:grid;grid-template-columns:150px 190px 190px;grid-template-rows:40px 130px 130px;gap:4px;font-size:16px">
+        <div></div><div style="display:flex;align-items:end;justify-content:center;font-weight:700">Model: reject</div><div style="display:flex;align-items:end;justify-content:center;font-weight:700">Model: approve</div>
+        <div style="display:flex;align-items:center;font-weight:700">Recorded:<br>rejected</div>
+        <div style="background:#e9e7f1;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:40px;color:var(--blue)">6,998</b><span class="muted">correct</span></div>
+        <div style="background:var(--orange);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:40px">1</b><span>wrong approval</span></div>
+        <div style="display:flex;align-items:center;font-weight:700">Recorded:<br>approved</div>
+        <div style="background:#f0ece8;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:40px">1,077</b><span class="muted">to an analyst</span></div>
+        <div style="background:var(--blue);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:40px">923</b><span>correctly recommended</span></div>
+      </div>
+      <p class="muted" style="font-size:15px;margin-top:10px">Test set, threshold 0.92.</p>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:18px">
+      <div class="card" style="padding:20px 24px"><h3 style="font-size:26px;margin-bottom:10px">Why XGBoost</h3><p style="font-size:24px">Best on the test set: PR-AUC <b>0.898</b>, lowest cost <b>0.121</b>.</p></div>
+      <div class="card blue" style="padding:20px 24px"><h3 style="font-size:26px;margin-bottom:10px">Its price</h3><p style="font-size:24px">Hard to explain (401 trees). CART is the readable alternative.</p></div>
     </div>
   </div>
   <div class="foot"><span>04 · Best model and business impact</span><span class="pg"></span></div>
@@ -841,28 +836,28 @@
 
 <!-- BUSINESS IMPACT -->
 <section class="slide">
-  <img class="logo" src="" data-logo alt="CUNEF Universidad"><div class="sketch">Sketch</div>
-  <div class="kicker">Business impact · per 1,000 applications</div>
-  <h2>What the first screen saves in money and time.</h2>
-  <div class="row" style="margin-top:30px;gap:30px">
-    <div class="col card bigcard"><div class="bignum o" style="font-size:60px">$___k</div><h3 style="margin-top:10px">Money</h3><p class="muted">Bad approvals avoided × $9,583, minus good clients lost × $1,055</p></div>
-    <div class="col card bigcard"><div class="bignum" style="font-size:60px;color:var(--blue)">__%</div><h3 style="margin-top:10px">Time</h3><p class="muted">Applications decided automatically; only doubtful ones go to an analyst</p></div>
-    <div class="col card bigcard"><div class="bignum" style="font-size:60px">__ h</div><h3 style="margin-top:10px">Analyst hours</h3><p class="muted">Saved, assuming __ minutes per manual review</p></div>
+  <img class="logo" src="" data-logo alt="CUNEF Universidad"><div class="sketch">Draft</div>
+  <div class="kicker">Business impact · test set</div>
+  <h2>Fewer bad loans, faster decisions.</h2>
+  <div class="row" style="margin-top:34px;gap:30px;flex:1;margin-bottom:20px;align-items:stretch">
+    <div class="col card bigcard" style="align-items:center;text-align:center;justify-content:center"><div class="bignum o" style="font-size:120px">$4.3M</div><p style="font-size:28px;margin-top:20px">in bad loans avoided</p><p class="muted" style="font-size:20px;margin-top:8px">448 fewer than with a 0.5 cut-off</p></div>
+    <div class="col card bigcard blue" style="align-items:center;text-align:center;justify-content:center"><svg viewBox="0 0 220 120" width="220" height="120" role="img" aria-label="Less time"><circle cx="60" cy="60" r="50" fill="none" stroke="#000" stroke-width="8"/><line x1="60" y1="60" x2="60" y2="28" stroke="#000" stroke-width="8" stroke-linecap="round"/><line x1="60" y1="60" x2="84" y2="60" stroke="#000" stroke-width="8" stroke-linecap="round"/><line x1="170" y1="14" x2="170" y2="100" stroke="#000" stroke-width="8" stroke-linecap="round"/><polyline points="146,78 170,104 194,78" fill="none" stroke="#000" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg><p style="font-size:28px;margin-top:20px">Analysts only check</p><p class="muted" style="font-size:20px;margin-top:8px">Same team, more volume</p></div>
   </div>
-  <div class="ph" style="margin-top:24px;min-height:60px"><span>Baseline to compare against: approve-all / reject-all / current rule</span></div>
+  <p class="muted" style="font-size:14px;margin-bottom:34px">XGBoost, threshold 0.92, 8,999 test applications · bad loan = $9,583 · the model scores an application in under a second; analysts still decide.</p>
   <div class="foot"><span>04 · Best model and business impact</span><span class="pg"></span></div>
 </section>
 
 <!-- CONCLUSIONS -->
 <section class="slide">
-  <img class="logo" src="" data-logo alt="CUNEF Universidad"><div class="sketch">Sketch</div>
+  <img class="logo" src="" data-logo alt="CUNEF Universidad"><div class="sketch">Draft</div>
   <div class="kicker">Conclusions</div>
   <h2>What we take away.</h2>
-  <div class="row" style="margin-top:30px;gap:30px;flex:1;margin-bottom:40px">
-    <div class="ph" style="flex:1"><span>1 · Result in one number</span></div>
-    <div class="ph" style="flex:1"><span>2 · What drives approval</span></div>
-    <div class="ph" style="flex:1"><span>3 · Limits: synthetic data, label = decision, young applicants</span></div>
+  <div class="row" style="margin-top:34px;gap:28px;flex:1;margin-bottom:20px;align-items:stretch">
+    <div style="min-width:0;align-items:center;justify-content:center;text-align:center" class="col card bigcard"><div style="font-size:60px;font-weight:700;line-height:1.05;color:var(--orange)">XGBoost wins</div><p class="muted" style="font-size:26px;margin-top:22px">but is harder to explain</p></div>
+    <div style="min-width:0;align-items:center;justify-content:center;text-align:center" class="col card bigcard"><div style="font-size:60px;font-weight:700;line-height:1.05;color:#111">449 → 1</div><p class="muted" style="font-size:26px;margin-top:22px">bad approvals with a cost-based threshold</p></div>
+    <div style="min-width:0;align-items:center;justify-content:center;text-align:center" class="col card bigcard blue"><div style="font-size:60px;font-weight:700;line-height:1.05;color:var(--blue)">Human decides</div><p class="muted" style="font-size:26px;margin-top:22px">the model recommends</p></div>
   </div>
+  <p class="muted" style="font-size:16px;margin-bottom:34px"><b>Limits:</b> label = the bank's decision, not repayment · mostly synthetic data · illustrative costs</p>
   <div class="foot"><span>04 · Best model and business impact</span><span class="pg"></span></div>
 </section>
 
