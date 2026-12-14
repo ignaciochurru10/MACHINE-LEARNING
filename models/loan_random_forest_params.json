@@ -1,0 +1,13 @@
+{
+  "best_params": {
+    "n_estimators": 500,
+    "min_samples_leaf": 5,
+    "max_samples": null,
+    "max_features": 0.8,
+    "max_depth": null,
+    "criterion": "entropy",
+    "class_weight": null
+  },
+  "decision_threshold": 0.93,
+  "cost_ratio": 9
+}
