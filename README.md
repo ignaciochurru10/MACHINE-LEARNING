@@ -1,16 +1,37 @@
 # Loan approval classification
 
-Machine Learning
+Machine Learning (P375) - Final assignment
 
 Repository: https://github.com/ignaciochurru10/MACHINE-LEARNING
 
-This repository contains our group work for the first continuous-assessment assignment of Machine Learning. In this assignment we choose a real problem and a dataset, we formulate the problem in machine learning terms and we do an exploratory data analysis (EDA) to understand the data. The next assignments will use the same dataset and the same problem, and they will be based on classification models.
+This repository contains our group work for the course. We chose a real problem (deciding whether a loan application is approved), we formulated it as a machine learning problem, we explored the data, and we trained, tuned and compared five classification models. The assignment instructions are in the `docs/` folder. Only the `main` branch is the final version.
 
 ## Authors
 
 - Ignacio de Churruca de Carlos - ignacio.churruca@cunef.edu
 - Javier Martín San Antonio - j.martinsanantonio@cunef.edu
 - Jaime Méndez Rodríguez de Tembleque - jaime.mendez@cunef.edu
+
+## Summary
+
+- **Problem:** predict, from the information of a loan application, whether it is approved (`loan_status` = 1) or rejected (0). The model reproduces the recorded decisions; it does not predict repayment.
+- **Data:** Loan Approval Classification Dataset (Kaggle), 45,000 applications and 14 columns. After removing 5 applications with an impossible age, 44,995 rows.
+- **Method:** one stratified 80/20 train/test split, 5-fold cross-validation inside the training set, the same folds, features and metrics for every model, hyperparameters tuned with PR-AUC, and a decision threshold chosen with an explicit cost ratio (one wrong approval costs as much as 9 wrong rejections).
+- **Models:** logistic regression (base model), SVM, CART, Random Forest and XGBoost.
+- **Result:** XGBoost is the best model (test ROC-AUC 0.963, PR-AUC 0.898). With the chosen threshold it makes 2 wrong approvals in 8,999 test applications (see section 8).
+
+## Corrections to the first assignment
+
+The first assignment is part of this one. We corrected every comment of the instructor:
+
+| Comment | What we did |
+|---|---|
+| The model reproduces recorded decisions and the cost of the mistakes is unknown | Section 1 explains what the target means and shows an illustrative cost ratio (about 9 to 1) calculated with the amounts of the dataset. The cost ratio is used to choose the decision threshold (section 7) |
+| The EDA needed to be extended and to end in conclusions and actions | The EDA notebook was extended, and its last section has a table with what we found and did for each variable |
+| The age rule | Ages above 120 years are impossible and those 5 applications are removed. We do not use a threshold estimated from the data, so there is no leakage |
+| Work experience | It is checked against the original age (`person_age - 16`): no applicant has more experience than the age allows |
+| Partition and excluded variables | Sections 4 and 5 explain the split and why each variable is kept or excluded |
+| Library versions and notebook numbering | `requirements.txt` has the exact versions, and the notebooks are numbered in the order they must be run |
 
 ## 1. Business problem
 
@@ -28,7 +49,7 @@ What we want to do is build a model that predicts, from the information in the a
 - Approving a loan that is not paid back can lose a large part of the amount lent (up to $9,583 for an average loan, before any recovery). Rejecting a good client loses, at most, the interest that the loan would have produced (about $1,055 a year). In this example one wrong approval is as expensive as about **9 wrong rejections**.
 - The 10,000 approved applications of the dataset add up to **$108.6 million** in loans, so even a small improvement in the quality of the decisions matters.
 
-This is the reason why we will not judge the models with accuracy alone. Since the two mistakes do not cost the same, in the modelling phase we will look at precision and recall of each class, and we will choose the decision threshold with an explicit cost ratio like the one above, and we will show how the result changes when the ratio changes.
+This is the reason why we do not judge the models with accuracy alone. Since the two mistakes do not cost the same, we look at precision and recall of the approved class, we choose the decision threshold with an explicit cost ratio like the one above, and we show how the result changes when the ratio changes (sections 3 and 7).
 
 ## 2. Data
 
@@ -63,46 +84,43 @@ The columns are:
 - It has no missing values and no duplicated rows, so we can focus on detecting and treating outliers and wrong values.
 - The target is not balanced (22% against 78%), which is realistic and lets us practise how to deal with it.
 - It is free and easy to download, so everybody in the group works with exactly the same file.
-- It is well suited to the classification models of the next assignments.
+- It is well suited to classification models.
 
 **Disadvantages**
 
 - It is mostly synthetic data, so what we learn is about the generated data and not about real clients of a bank. The page does not say which bank, which country or which years the data comes from.
 - It has some wrong values (for example, ages of 144 years), which we treat in the EDA.
-- Most applicants are young, so the conclusions are mainly valid for young clients (see section 5).
+- Most applicants are young, so the conclusions are mainly valid for young clients (see section 4).
 
 ## 3. Formulation of the problem
 
-This is a supervised learning problem, and more exactly a binary classification problem.
+This is a supervised learning problem, and more exactly a **binary classification** problem.
 
 - **Target:** `loan_status` (1 = approved, 0 = rejected).
-- **Feature vector:** the other 13 variables of the dataset (the 6 of the applicant, the 4 of the loan and the 3 of the credit history listed above), once they have been cleaned and transformed. For example, the categorical ones will have to be encoded and the numeric ones scaled when the model needs it.
+- **Feature vector:** 9 variables of the application: 5 numeric (`person_age`, `person_income`, `loan_amnt`, `loan_percent_income`, `credit_score`) and 4 categorical (`person_education`, `loan_intent`, `person_home_ownership`, `previous_loan_defaults_on_file`). The other 4 predictors of the dataset (`person_gender`, `person_emp_exp`, `cb_person_cred_hist_length` and `loan_int_rate`) are not used (section 5).
 
-**Train/test partition.** We will split the data once, at the beginning of the modelling phase, into **80% for training and 20% for testing** (35,996 and 8,999 applications, once the 5 applications with an impossible age are removed), with a fixed random seed so that everybody gets the same split. The split is **stratified by `loan_status`**, so that both parts keep the 22.2% of approved applications. The test set is not used to take any decision: the choice of variables, the encoding, the scaling, the resampling and the tuning of the hyperparameters are fitted on the training set only (the last one with cross-validation inside it), and the test set is used once at the end to report the final result. We also report the result separately for the applicants without previous defaults, which is the difficult half of the problem.
+**Why classification models.** The target has two classes, and a probability of approval is more useful than a yes/no answer, because it lets the bank choose how cautious it wants to be. All the models give a probability, and a threshold turns it into a decision.
 
-**What we exclude or treat in a special way, and why.** The only wrong values are the 5 impossible ages (above 120 years) and the work experience that depends on them. The EDA **removes these 5 applications**, so the prepared dataset has 44,995 rows, no missing values, and no imputation is needed. A record with an impossible age cannot be trusted, and 5 rows out of 45,000 (0.011%, all of them rejected) are too few to change anything. Removing them does not cause **data leakage**, because the rule that identifies them (age above 120) is fixed and does not learn anything from the data. Everything that *is* learned from the data (the scaling, the encoding and the tuning) is fitted inside a pipeline on the training data only (in cross-validation, on the training part of each fold), because if it used the test set or the validation fold, the model would be evaluated on data that has already influenced its preprocessing, and the results would be too optimistic. About the variables:
+**Evaluation metrics, and why.** 22.2% of the applications are approved, so accuracy alone is misleading: a model that rejects everybody has 77.8% accuracy. We calculate six metrics for every model, and we use each one for what it is good at:
 
-| Variable | Decision | Reason |
+| Metric | What it tells us | How we use it |
 |---|---|---|
-| `person_gender` | Excluded | It has no relation with the target (Cramér's V of 0.001). It is also a protected characteristic: using it to decide on a loan would be discriminatory and it is not allowed in many countries |
-| `loan_int_rate` | Excluded from all the models | **Possible data leakage.** The interest rate is not information that the applicant brings: the lender sets it as a result of assessing the applicant (risk-based pricing), together with the decision to approve or reject. So it does not exist yet when a new application has to be decided, and using it would let the model learn part of the decision from a variable that already contains it, overestimating its performance. The data is consistent with this: it is the second most related numeric variable (0.33), it is almost unrelated to the other variables (at most 0.15), so its information cannot be rebuilt from what the applicant provides, and rejected applications also have a rate, which would not happen in a real approval process. In a first comparison, keeping it raised the ROC-AUC of the logistic regression among applicants without previous defaults from about 0.81 to 0.87, which shows how much a model would rely on it |
-| `loan_percent_income` | Kept, but treated carefully | It is **derived from two other columns**: it is practically equal to `loan_amnt / person_income` (the largest difference is 0.005, which looks like rounding). It does not add new information, but it is the strongest numeric variable (0.38), with a jump in the approval rate at 0.25, and the ratio is easier for a model to use than the two variables separately. For linear models, we compare using the ratio alone with using the three variables, to avoid redundancy |
-| `person_emp_exp` | Excluded from all the models | It is almost the same as `person_age` (correlation of 0.95) and has the same weak relation with the target. Linear models are sensitive to this redundancy (VIF of 11 for the experience and 14 for the age), and we want their coefficients to be interpretable. We keep `person_age`, the variable most related to the other two |
-| `cb_person_cred_hist_length` | Excluded from all the models | It is also very related to the age (0.88) and to the experience (0.84), and its relation with the target is just as weak. Once it and the experience are dropped, every numeric variable has a VIF of at most 2.1 |
-| `previous_loan_defaults_on_file` | Kept | It works as a strict rule (nobody with a previous default is approved). It is the main variable, and it is the reason why we also evaluate inside the group without previous defaults. It comes from the applicant's credit file, which the bank consults before deciding, so, unlike the interest rate, it is information available when the application arrives and it does not cause leakage |
-| `person_home_ownership` | Kept, grouping `OTHER` | `OTHER` has only 117 applications (0.26%), so it is grouped with another category |
+| **PR-AUC** (average precision) | How well the model puts the approved applications first, looking at precision and recall at every threshold. It is the most informative metric with an unbalanced target | **The metric to tune the hyperparameters and to compare models**, because it does not depend on the threshold |
+| ROC-AUC | The probability that an approved application gets a higher score than a rejected one | Reported for every model |
+| Precision | Of the applications that the model approves, how many were really approved | Reported, and important for the cost: a low precision means wrong approvals |
+| Recall | Of the really approved applications, how many the model finds | Reported |
+| F1 | Mean of precision and recall | Reported |
+| Accuracy | Share of correct predictions | Only as a reference |
 
-## 4. Technical approach
+We use PR-AUC and not ROC-AUC to choose because, when most applications are rejected, ROC-AUC can look good even if the model is not good at finding the approved ones. We do not use F1 or accuracy to choose, because they depend on a threshold and they count both mistakes as equal, which is not true in this problem.
 
-We follow the CRISP-DM methodology that we saw in class, which has six phases: business understanding, data understanding, data preparation, modelling, evaluation and deployment. In this first assignment we work on the first three, which means understanding the problem (this README) and doing the exploratory data analysis in the notebook.
+Every metric is calculated for **all the applicants** and also for **the applicants without previous defaults**. Nobody with a previous default is approved, so that half of the data is easy, and the real difficulty is in the other half, where the classes are almost balanced.
 
-In the analysis we check the types of the variables and their distributions, look for missing, duplicated and wrong values, and detect and treat outliers. For each problem we find, we explain what we decided to do and why. We work in Python (pandas, matplotlib and seaborn) in Jupyter notebooks, and we share the work with Git and GitHub, each one in a branch.
+**The threshold uses the cost of the mistakes.** Section 1 shows that a wrong approval costs about as much as 9 wrong rejections. So the decision threshold is not 0.5: it is chosen to minimise `(9 x wrong approvals + wrong rejections) / applications` (section 7).
 
-For the next assignments we will use classification models. Since the target is not balanced, we will not evaluate them with accuracy alone: we will also look at precision, recall and the area under the ROC curve, and we will check the models inside the group of applicants without previous defaults, which is the difficult one (see below).
+## 4. Exploratory data analysis
 
-## 5. Exploratory data analysis: what we have found
-
-The whole analysis is in `notebooks/00_loan_approval_eda.ipynb`, with the explanation of every decision. This is a summary.
+The whole analysis is in `notebooks/00_loan_approval_eda.ipynb`, written in English and following the CRISP-DM phases, with the explanation of every decision. This is a summary.
 
 **Quality of the data**
 
@@ -115,36 +133,124 @@ The whole analysis is in `notebooks/00_loan_approval_eda.ipynb`, with the explan
 
 **Target and relationships between variables**
 
-- `loan_status` is not balanced: 78% rejected and 22% approved. We will need class weights, resampling or the right metrics.
+- `loan_status` is not balanced: 78% rejected and 22% approved. We need metrics that look at both classes, and we also test class weights.
 - `previous_loan_defaults_on_file` is the most important variable (Cramér's V of 0.54). No applicant with a previous default is approved (0 out of 22,856), while 45.2% of the applicants without it are. So half of the dataset is easy, and the real difficulty is in the other half, where the classes are almost balanced.
 - `person_gender` has no relation with the target (22.2% approved for men and for women, Cramér's V of 0.001) and `person_education` almost none (Cramér's V of 0.007). The most related categorical variables after the previous defaults are `person_home_ownership` (0.26) and `loan_intent` (0.14).
 - `person_age` and `person_emp_exp` carry almost the same information (correlation of 0.95), and `cb_person_cred_hist_length` is also very related to them (0.88 with the age). This matters for the models that do not like correlated variables.
 - The two numeric variables most related to the target are `loan_percent_income` (correlation of 0.38) and `loan_int_rate` (0.33). Their effect is not a straight line: the approval rate jumps when the loan is 25% of the income (from 48% to 84-90% among applicants without previous defaults) and rises faster above an interest rate of 14%.
 - `credit_score` looks useless on its own (correlation of -0.01), but among applicants without previous defaults it has a clear inverse relation with the target (-0.20), which is hidden by the previous defaults.
-- The approval rate goes slightly down with the age and the experience, and approved applications have a lower median income and a higher interest rate and loan-to-income ratio. This is not what we would expect, so the meaning of `loan_status` (1 = approved, as described on Kaggle) will be checked carefully before interpreting any model.
+- The approval rate goes slightly down with the age and the experience, and approved applications have a lower median income and a higher interest rate and loan-to-income ratio. This is not what we would expect, so we keep in mind the meaning of `loan_status` (1 = approved, as described on Kaggle) in every conclusion.
 
-**Actions for the next assignments**
+**What the EDA decided for the modelling:** remove the 5 impossible ages, group `OTHER` in `person_home_ownership`, exclude `loan_int_rate` from the models (possible leakage), evaluate also without previous defaults, and look at the variables that repeat each other. These decisions are explained in the next section.
 
-- Exclude `loan_int_rate` from the models, because it is set by the lender together with the decision (possible data leakage, see section 3).
-- Encode all the categorical variables with one-hot or dummies (no ordinal encoding), and scale the numeric ones when the model needs it. Check whether dimensionality reduction (PCA) is needed. Both questions are answered with the logistic regression in `notebooks/02_loan_logistic_regression.ipynb` (sections 1 and 2) and apply to all the models: **dummies** (same performance as one-hot, but interpretable coefficients) and **no PCA** (the difference in performance is small, so we choose not to use it to keep the model interpretable).
-- Deal with the class imbalance and evaluate also inside the group without previous defaults.
-- Tune the hyperparameters of each model with PR-AUC as the metric and the same cross-validation folds. We consider three search methods (grid search, random search and Bayesian optimisation with scikit-optimize) and use one or another depending on the model: grid search for small search spaces, and random search or Bayesian optimisation when there are many hyperparameters or each model is slow to train.
-- Group the rare category `OTHER` of `person_home_ownership`.
-- Decide which variables to keep once we start modelling, following the table of section 3.
+## 5. Dataset partitioning and feature selection
 
-## 6. The notebook
+### 5.1. Train/test split and cross-validation
 
-`notebooks/00_loan_approval_eda.ipynb` is written in English and follows the CRISP-DM phases:
+We split the data once, at the beginning of the modelling phase, into **80% for training and 20% for testing** (35,996 and 8,999 applications), with a fixed random seed (42) so that everybody gets the same split. The split is **stratified by `loan_status`**, so that both parts keep the 22.2% of approved applications.
 
-1. **Business understanding:** the problem and what the bank wants to achieve.
-2. **Data understanding:** how the data is loaded, a table that explains every variable, and the descriptive statistics.
-3. **Data preparation:** the check of missing and duplicated values, and the analysis of the variables one by one, with the treatment of outliers and wrong values: age, income, work experience, loan amount and interest rate, loan-to-income ratio, credit score, credit history length, frequency tables of the categorical variables and the target. Then the correlations between numeric variables, the association between categorical variables (Cramér's V) and a detailed study of the relationship of the main variables with the target, each one with a hypothesis written before looking at the data.
-4. **Conclusions and actions:** a table with what we found and did for each variable, the main conclusions and the actions for the next stages.
-5. **Export:** the prepared dataset is saved to `data/processed/loan_data_prepared.csv`.
+- The **test set is used once**, at the end, to report the final result. No decision is taken with it: not the variables, the encoding, the hyperparameters or the threshold.
+- For the hyperparameters and to compare the models we use **5-fold cross-validation inside the training set**, instead of a fixed validation set (for example 70/10/20). Every training row is used for validation once, and the result is the mean of five estimates, so it is more stable than one single validation set. Each fold has about 7,200 rows.
+- The folds are **stratified by `loan_status` and by `previous_loan_defaults_on_file`**, so that every fold keeps the share of approved applications and the share of applicants with previous defaults. The notebook shows that a plain `KFold` would leave differences of more than one point between folds, and that our folds differ by 0.01 points at most.
+- **The same folds are used for every model** (they are saved in the column `fold` of `data/processed/train.parquet`), so the differences between models are not caused by the split.
+- Everything that is learned from the data (scaling, encoding and tuning) is done inside a pipeline, fitted only on the training part of each fold. If it used the validation fold, the model would be evaluated on data that had already influenced its preprocessing, and the results would be too optimistic (data leakage).
 
-For every decision the notebook explains what was seen, what options there were and why one was chosen. The three of us worked on it, each one in our own branch, and the final version is in `main`.
+### 5.2. Variables that are not used
 
-## 7. Repository and how to run it
+| Variable | Decision | Reason |
+|---|---|---|
+| `person_gender` | Excluded | It has no relation with the target (Cramér's V of 0.001). It is also a protected characteristic: using it to decide on a loan would be discriminatory and it is not allowed in many countries |
+| `loan_int_rate` | Excluded from all the models | **Possible data leakage.** The interest rate is not information that the applicant brings: the lender sets it as a result of assessing the applicant (risk-based pricing), together with the decision to approve or reject. So it does not exist yet when a new application has to be decided, and using it would let the model learn part of the decision from a variable that already contains it, overestimating its performance. The data is consistent with this: it is the second most related numeric variable (0.33), it is almost unrelated to the other variables (at most 0.15), so its information cannot be rebuilt from what the applicant provides, and rejected applications also have a rate, which would not happen in a real approval process. In a first comparison, keeping it raised the ROC-AUC of the logistic regression among applicants without previous defaults from about 0.81 to 0.87, which shows how much a model would rely on it |
+| `loan_percent_income` | Kept, but treated carefully | It is **derived from two other columns**: it is practically equal to `loan_amnt / person_income` (the largest difference is 0.005, which looks like rounding). It does not add new information, but it is the strongest numeric variable (0.38), with a jump in the approval rate at 0.25, and the ratio is easier for a model to use than the two variables separately. For linear models, we compare using the ratio alone with using the three variables, to avoid redundancy |
+| `person_emp_exp` | Excluded from all the models | It is almost the same as `person_age` (correlation of 0.95) and has the same weak relation with the target. Linear models are sensitive to this redundancy (VIF of 11 for the experience and 14 for the age), and we want their coefficients to be interpretable. We keep `person_age`, the variable most related to the other two |
+| `cb_person_cred_hist_length` | Excluded from all the models | It is also very related to the age (0.88) and to the experience (0.84), and its relation with the target is just as weak. Once it and the experience are dropped, every numeric variable has a VIF of at most 2.1 |
+| `previous_loan_defaults_on_file` | Kept | It works as a strict rule (nobody with a previous default is approved). It is the main variable, and it is the reason why we also evaluate inside the group without previous defaults. It comes from the applicant's credit file, which the bank consults before deciding, so, unlike the interest rate, it is information available when the application arrives and it does not cause leakage |
+| `person_home_ownership` | Kept, grouping `OTHER` | `OTHER` has only 117 applications (0.26%), so it is grouped with `RENT`, the category with the most similar approval rate |
+
+### 5.3. Transformations and encoding
+
+- **Categorical variables: dummy encoding** (one column per category except a reference one), the same for all the models. We compared it with one-hot in the logistic regression: the performance is the same, but with dummies the design matrix has no redundant columns and the coefficients can be read as the effect compared with a reference category. We do not use ordinal encoding, not even for education: every level gets its own coefficient and the data says whether there is an order. The reference categories are the most frequent ones (`RENT`, `EDUCATION`) or the normal situation (`No` previous defaults, `High School`).
+- **Numeric variables:** standardised only for the models that need it (logistic regression and SVM). The tree-based models (CART, Random Forest and XGBoost) use the original units, because scaling does not change their splits.
+- **Logarithm of `person_income`:** income is very skewed (skewness of 26). The logarithm raised the PR-AUC of the logistic regression from 0.804 to 0.814, more than the standard deviation between folds (0.006), so it is used in that model. Tree models are not affected by it, so they do not use it.
+- **Ratio:** `loan_percent_income` (loan amount divided by income) is already in the dataset. It is the numeric variable most related to the target, with a jump in the approval rate at 0.25, and we keep it.
+- **Dimensionality reduction (PCA):** not used. There is little redundancy left after dropping the correlated variables, and with enough components the performance is the same as without PCA, so we prefer to keep every coefficient tied to one variable.
+
+## 6. Models and hyperparameter selection
+
+We train one notebook per model. All of them load the same split and folds with the shared code of `notebooks/loan_approval.py`, and calculate the same metrics, so the comparison is fair.
+
+**Base model and candidates.** The **base model** is the logistic regression with the default settings of scikit-learn (cross-validation PR-AUC of 0.804): it is simple, fast and interpretable, and it gives a reference to beat. The candidates are models that can capture the non-linear effects found in the EDA, such as the jump at a loan-to-income ratio of 0.25: an SVM with a non-linear kernel, a single decision tree (CART), a Random Forest and XGBoost (boosted trees).
+
+**Hyperparameter selection.** For every model we tune the hyperparameters with the **PR-AUC of the 5 shared folds**, and the best combination is retrained on the whole training set. The search method depends on the size of the search space and on how slow the model is:
+
+- **Grid search** when the space is small enough to try every combination (logistic regression, SVM and CART).
+- **Random search** for the Random Forest: its full grid has 7,200 combinations and each one trains hundreds of trees, so we try 48 random combinations, which explores every hyperparameter at the same time.
+- **Bayesian optimisation** (scikit-optimize) for XGBoost, which has 10 hyperparameters: 256 trials, where each new trial is chosen using the results of the previous ones.
+
+| Model | Notebook | Search | Combinations | Selected hyperparameters | PR-AUC, cross-validation |
+|---|---|---|---|---|---|
+| Logistic regression | `02_loan_logistic_regression.ipynb` | Grid | 48 | `C` = 0.1, L2, no class weights, log income | 0.814 |
+| SVM | `03_loan_svm.ipynb` | Grid | 320 | RBF kernel, `C` = 10, `gamma` = 0.1, no class weights | 0.843 |
+| CART | `04_loan_cart.ipynb` | Grid | 288 | Gini, no depth limit, `min_samples_leaf` = 20, `ccp_alpha` = 0.0001 | 0.862 |
+| Random Forest | `05_loan_random_forest.ipynb` | Random | 48 of 7,200 | 500 trees, no depth limit, `min_samples_leaf` = 5, `max_features` = 0.8, entropy | 0.888 |
+| XGBoost | `06_loan_xgboost.ipynb` | Bayesian | 256 | 401 trees, depth 8, learning rate 0.069, and regularisation (see `models/loan_xgboost_params.json`) | 0.898 |
+
+The selected hyperparameters of every model are saved in `models/` and the results of every combination are saved in `reports/`.
+
+Some things we saw while tuning:
+
+- A decision tree with no limits memorises the training data (PR-AUC of 1.0 on training and 0.575 on validation). Limiting the leaf size and pruning lifts the validation PR-AUC to 0.862.
+- The Random Forest fits the training data perfectly too, but averaging 500 different trees gives a much better validation result than one tree. More than about 200 trees hardly improves it.
+- In the logistic regression, tuning changes almost nothing (0.8138 to 0.8143): its limit is being linear, not its hyperparameters.
+- XGBoost improves a little over its default settings (0.893 to 0.898) and the gap between training and validation shrinks by a third.
+
+## 7. Decision threshold
+
+A model gives a probability, and the threshold turns it into approve or reject. With 0.5 both mistakes count the same, and we have said that they do not. So for every model we choose the threshold that **minimises the cost** `(9 x wrong approvals + wrong rejections) / applications`, using **out-of-fold predictions of the training set** (each row predicted by a model that did not see it), never the test set. The thresholds are 0.83 for the logistic regression, 0.93 for the SVM (calibrated with a sigmoid, because its scores are not probabilities), 0.96 for CART, 0.93 for the Random Forest and 0.92 for XGBoost.
+
+All of them are high: with a ratio of 9 to 1, the model only approves when it is almost sure. The notebooks also show how the threshold changes with other cost ratios (1, 3, 5, 9 and 15). With a ratio of 1 the best threshold is close to 0.5, and as wrong approvals become more expensive it goes up. This matters because the costs of section 1 are only illustrative.
+
+## 8. Final evaluation and model comparison
+
+Every final model is trained on the whole training set and applied **once** to the test set (8,999 applications), with the threshold of section 7. These are the results for all the applicants:
+
+| Model | ROC-AUC | PR-AUC | Threshold | Precision | Recall | Wrong approvals | Wrong rejections | Cost per application |
+|---|---|---|---|---|---|---|---|---|
+| Logistic regression (base) | 0.935 | 0.811 | 0.83 | 0.972 | 0.261 | 15 | 1,478 | 0.179 |
+| SVM | 0.939 | 0.842 | 0.93 | 0.987 | 0.354 | 9 | 1,293 | 0.153 |
+| CART | 0.946 | 0.854 | 0.96 | 0.999 | 0.440 | 1 | 1,119 | 0.125 |
+| Random Forest | 0.958 | 0.886 | 0.93 | 0.998 | 0.438 | 2 | 1,125 | 0.127 |
+| **XGBoost** | **0.963** | **0.898** | 0.92 | 0.998 | **0.465** | 2 | **1,071** | **0.121** |
+
+Among the applicants without previous defaults, the ROC-AUC is 0.812 (logistic regression), 0.826 (SVM), 0.845 (CART), 0.880 (Random Forest) and 0.894 (XGBoost), in the same order.
+
+What the table says:
+
+- **The test results are close to the cross-validation results** for every model (for example, 0.898 PR-AUC in the test set against 0.898 in cross-validation for XGBoost, and 0.886 against 0.888 for the Random Forest), so the tuning did not overfit the validation folds.
+- **The ranking of the models is clear**: logistic regression < SVM < CART < Random Forest < XGBoost, in ROC-AUC and PR-AUC. The nonlinear models are better because the approval rate does not change in a straight line (for example, it jumps at a loan-to-income ratio of 0.25), and the ensembles of trees are better than one tree because averaging many trees reduces the variance.
+- **At the chosen thresholds, the three tree-based models are similar in cost** (0.121 to 0.127). The cost depends on the threshold and the test set is a single sample, so a difference of 0.006 is small. The difference in PR-AUC between XGBoost and the Random Forest (0.012) is larger than the standard deviation between folds (about 0.006), but it is one estimate.
+
+**Selected model: XGBoost.** It has the best ROC-AUC and PR-AUC, the highest recall at a precision of 0.998 and the lowest cost in the test set. Its price is that it is the least interpretable model and the one that takes the longest to tune. The logistic regression is easy to explain, but it is clearly worse. The models that we interpreted agree on the main variables: previous defaults first, then the loan-to-income ratio, income and home ownership (the logistic regression, CART and the Random Forest, in their notebooks; the XGBoost notebook has a TreeSHAP plot).
+
+## 9. Conclusions
+
+1. **The problem can be learned well from the application data.** The best model reaches a ROC-AUC of 0.963 and a PR-AUC of 0.898 on data it has never seen, against 0.222 for a model with no skill (the share of approved applications).
+2. **The threshold matters as much as the model.** At 0.5, XGBoost makes 457 wrong approvals in the test set. At 0.92, which is chosen with the 9 to 1 cost ratio, it makes 2, at the price of more wrong rejections (1,071 against 406). The model approves about 10% of all applicants (21% of those without previous defaults) and finds 46% of the approved applications, with almost no wrong approvals.
+3. **How a bank could use it:** to approve automatically the applications that the model is sure about, and to send the rest to an analyst. That keeps wrong approvals very low, and it speeds up the easy cases. It does not replace the analyst for the doubtful ones: more than half of the approved applications are left for review.
+4. **The main variable is the history of defaults.** Nobody with a previous default is approved, so the real work of the models is in the other half of the applicants, where the classes are almost balanced and the ROC-AUC of the models goes from 0.81 to 0.89.
+5. **The simple models are worse because the effects are not linear**, and the more flexible the model, the better the result. We did not see signs of overfitting in any model once it was tuned.
+
+**Limits.**
+
+- The target is the recorded decision, so the model reproduces the criteria of whoever made those decisions (or of the process that generated the data); it does not tell us whether a client will repay the loan, and it cannot say whether using it would reduce losses. The EDA shows relations that go against what a bank would expect (a higher loan-to-income ratio and a higher interest rate mean more approvals), which fits a default label more than an approval label.
+- The data is mostly synthetic and almost all the applicants are young, so the results are valid for this dataset and not necessarily for a real portfolio.
+- The cost ratio of 9 to 1 is illustrative, calculated with the amounts of the dataset. With other costs the best threshold changes (see the sensitivity tables of the notebooks).
+- We did not use `loan_int_rate` because it is set by the lender together with the decision. If the real process had the rate available before the decision, the models could use it and would perform better.
+- `person_gender` is not used, for legal and ethical reasons. We have not studied whether the models treat other groups differently (for example, by age), and a real use would need that analysis.
+
+**Possible next steps:** calibrate the probabilities of every model and compare the calibration, study the fairness of the decisions by group, and test the model with real data from a bank.
+
+## 10. Repository and how to run it
 
 ```text
 MACHINE-LEARNING/
@@ -153,22 +259,33 @@ MACHINE-LEARNING/
 |-- data/
 |   |-- raw/       (original loan_data.csv)
 |   `-- processed/ (loan_data_prepared.csv, train.parquet, test.parquet)
-|-- docs/
+|-- docs/          (instructions of the assignments)
+|-- models/        (selected hyperparameters and threshold of every model, in JSON)
+|-- reports/       (results of every hyperparameter combination, in CSV)
+|-- presentation/  (slides with the business case)
 `-- notebooks/
     |-- 00_loan_approval_eda.ipynb
     |-- 01_loan_preprocessing_split.ipynb
     |-- 02_loan_logistic_regression.ipynb
-    `-- loan_approval.py   (code shared by the notebooks 01, 02, ...)
+    |-- 03_loan_svm.ipynb
+    |-- 04_loan_cart.ipynb
+    |-- 05_loan_random_forest.ipynb
+    |-- 06_loan_xgboost.ipynb
+    `-- loan_approval.py   (code shared by the notebooks 01 to 06)
 ```
 
-The CSV files in `data/raw` and `data/processed` are included in version control (the `data` folder is left empty in the ZIP that we upload to Canvas). `data/raw` stores the unchanged original data and `data/processed` stores the dataset prepared by the EDA. To run the project:
+| Notebook | What it does |
+|---|---|
+| `00_loan_approval_eda` | Business understanding, data understanding, cleaning and EDA with conclusions and actions. Exports `data/processed/loan_data_prepared.csv` |
+| `01_loan_preprocessing_split` | Features to use, encoding, preprocessing pipeline, stratified train/test split and cross-validation folds. Saves `train.parquet` and `test.parquet` |
+| `02` to `06` | One model each: base model or candidate, hyperparameter search, decision threshold and test evaluation. Each one saves its hyperparameters in `models/` and its trials in `reports/` |
+
+The CSV files in `data/raw` and `data/processed` are included in version control (the `data` folder is left empty in the ZIP that we upload to Canvas). To run the project:
 
 1. Create an environment and install the libraries with `pip install -r requirements.txt`.
-2. Run `notebooks/00_loan_approval_eda.ipynb`. If `data/raw/loan_data.csv` is missing, it downloads the file from Kaggle. The last cell exports `data/processed/loan_data_prepared.csv`, without the 5 applications with an impossible age (44,995 rows and no missing values).
-3. Run `notebooks/01_loan_preprocessing_split.ipynb`. It loads the prepared CSV directly, without running the EDA or its plots, explains the features, the encoding, the preprocessing pipeline and the cross-validation folds, and saves the stratified train/test split to `data/processed/train.parquet` (with the validation fold of each row in the column `fold`) and `data/processed/test.parquet`.
-4. Run the model notebooks, one per architecture, starting with `notebooks/02_loan_logistic_regression.ipynb`. Each one loads the saved split with `load_splits()`, so every model is trained, tuned and tested on exactly the same rows and folds. The shared code (lists of variables, preprocessing pipeline, metrics, evaluation and cost of the threshold) is in `notebooks/loan_approval.py`.
-5. After changing the EDA cleaning steps, run the EDA and then the preprocessing notebook again to refresh the prepared CSV and the split.
+2. Run `notebooks/00_loan_approval_eda.ipynb`. If `data/raw/loan_data.csv` is missing, it downloads the file from Kaggle.
+3. Run `notebooks/01_loan_preprocessing_split.ipynb`. It saves the split and the folds in `data/processed/`.
+4. Run the model notebooks `02` to `06` in any order. Each one loads the saved split with `load_splits()`, so every model is trained, tuned and tested on exactly the same rows and folds. The searches of the SVM, the Random Forest and XGBoost take several minutes. The last section of the SVM and XGBoost notebooks reads the saved configuration without repeating the search.
+5. If the EDA cleaning steps change, run the EDA and then the preprocessing notebook again, and then the models.
 
-The prepared CSV retains categorical values and the target. Encoding, scaling and resampling must be fitted on training data in the modelling workflow. No statistic estimated from the data is used in the EDA, so the prepared CSV can be split without leakage; the 5 applications with an impossible age are removed with a fixed rule (age above 120), which does not cause leakage either.
-
-We use Git and GitHub: each member of the group works in their own branch, everybody makes commits, and the branches are merged into `main`, which is the version we deliver.
+We use Git and GitHub: each member of the group works in their own branch, everybody makes commits, and the branches are merged into `main` with pull requests. `main` is the version we deliver.
