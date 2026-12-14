@@ -10,5 +10,7 @@
     "reg_alpha": 2.0956805403096705,
     "reg_lambda": 0.0490728458674993,
     "scale_pos_weight": 1.5
-  }
+  },
+  "decision_threshold": 0.92,
+  "cost_ratio": 9
 }
