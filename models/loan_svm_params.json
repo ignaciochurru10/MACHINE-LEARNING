@@ -4,5 +4,7 @@
     "C": 10,
     "gamma": 0.1,
     "class_weight": null
-  }
+  },
+  "decision_threshold": 0.93,
+  "cost_ratio": 9
 }
