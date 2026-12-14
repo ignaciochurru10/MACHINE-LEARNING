@@ -1,0 +1,9 @@
+{
+  "best_params": {
+    "ccp_alpha": 0.0001,
+    "class_weight": null,
+    "criterion": "gini",
+    "max_depth": null,
+    "min_samples_leaf": 20
+  }
+}
