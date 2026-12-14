@@ -1,0 +1,12 @@
+{
+  "best_params": {
+    "kernel": "rbf",
+    "C": 10,
+    "gamma": 0.1,
+    "class_weight": null
+  },
+  "threshold": 0.93,
+  "calibration": "sigmoid",
+  "cost_ratio": 9,
+  "sklearn_version": "1.6.1"
+}
