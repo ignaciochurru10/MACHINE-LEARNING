@@ -179,11 +179,11 @@ def decisions(y_true, proba, threshold, ratio = COST_RATIO):
 
 
 # ================================================================ saving the tuning results
-def save_search(search, name, preprocessing = None):
+def save_search(search, name, *, decision_threshold, cost_ratio, preprocessing = None):
     """Save a fitted GridSearchCV / RandomizedSearchCV in the same format as the other models.
 
-    models/loan_<name>_params.json: {"best_params": {...}}, plus {"preprocessing": {...}} if given
-    (options of the pipeline that are not hyperparameters of the search, e.g. log_income).
+    models/loan_<name>_params.json: winning parameters, optional preprocessing settings,
+    the threshold selected on out-of-fold predictions and its cost ratio.
     reports/loan_<name>_trials.csv: one row per combination, with its PR-AUC in each fold.
     """
     MODELS_DIR.mkdir(exist_ok = True)
@@ -193,6 +193,8 @@ def save_search(search, name, preprocessing = None):
                    for key, value in search.best_params_.items()}
     params_path = MODELS_DIR / f"loan_{name}_params.json"
     content = {"best_params": best_params, **({"preprocessing": preprocessing} if preprocessing else {})}
+    content["decision_threshold"] = float(decision_threshold)
+    content["cost_ratio"] = cost_ratio
     params_path.write_text(json.dumps(content, indent = 2) + "\n", encoding = "utf-8")
 
     results = pd.DataFrame(search.cv_results_)

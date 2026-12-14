@@ -5,5 +5,7 @@
     "criterion": "gini",
     "max_depth": null,
     "min_samples_leaf": 20
-  }
+  },
+  "decision_threshold": 0.96,
+  "cost_ratio": 9
 }
