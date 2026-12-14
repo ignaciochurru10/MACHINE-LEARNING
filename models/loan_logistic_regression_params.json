@@ -1,0 +1,10 @@
+{
+  "best_params": {
+    "C": 0.1,
+    "class_weight": null,
+    "l1_ratio": 0.0
+  },
+  "preprocessing": {
+    "log_income": true
+  }
+}

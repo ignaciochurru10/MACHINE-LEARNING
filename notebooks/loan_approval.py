@@ -5,6 +5,7 @@ train/test split (with the cross-validation folds) as parquet files. Each model 
 (`02_loan_logistic_regression.ipynb`, ...) imports this module, so that every model
 uses the same data, preprocessing, folds, metrics and threshold rule.
 """
+import json
 from pathlib import Path
 
 import numpy as np
@@ -15,7 +16,7 @@ from sklearn.decomposition import PCA
 from sklearn.metrics import (accuracy_score, average_precision_score, f1_score, precision_score,
                              recall_score, roc_auc_score)
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
 
 # ---------------------------------------------------------------- paths
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -23,6 +24,8 @@ PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
 PREPARED_PATH = PROCESSED_DIR / "loan_data_prepared.csv"   # written by the EDA notebook
 TRAIN_PATH = PROCESSED_DIR / "train.parquet"               # written by the preprocessing notebook
 TEST_PATH = PROCESSED_DIR / "test.parquet"
+MODELS_DIR = PROJECT_ROOT / "models"                       # best hyperparameters of each model
+REPORTS_DIR = PROJECT_ROOT / "reports"                     # every combination tried by each search
 
 # ---------------------------------------------------------------- split and folds (01, sections 3 and 8)
 TARGET = "loan_status"
@@ -70,14 +73,21 @@ def make_encoder(encoding):
     return OneHotEncoder(drop = drop, handle_unknown = "ignore", sparse_output = False)
 
 
-def make_preprocessor(encoding = ENCODING, scale = True, pca = PCA_COMPONENTS):
+def make_preprocessor(encoding = ENCODING, scale = True, pca = PCA_COMPONENTS, log_income = False):
     """Build an (unfitted) preprocessing pipeline.
 
     encoding: "onehot" or "dummies".
     scale = True standardises the numeric variables (for models sensitive to the scale).
     pca: None (no reduction), an integer (number of components) or a float in (0, 1) (fraction of variance to keep).
+    log_income = True replaces person_income with its logarithm (decided for the logistic regression, 02 section 4.1).
     """
-    numeric_steps = StandardScaler() if scale else "passthrough"   # no missing values, so no imputation
+    # no missing values, so no imputation
+    if log_income:
+        log_step = ColumnTransformer([("log", FunctionTransformer(np.log, feature_names_out = "one-to-one"), ["person_income"])],
+                                     remainder = "passthrough", verbose_feature_names_out = False)
+        numeric_steps = Pipeline([("log_income", log_step)] + ([("scale", StandardScaler())] if scale else []))
+    else:
+        numeric_steps = StandardScaler() if scale else "passthrough"
 
     # Only the listed columns are kept: the dropped variables never reach the model
     columns = ColumnTransformer([
@@ -93,10 +103,10 @@ def make_preprocessor(encoding = ENCODING, scale = True, pca = PCA_COMPONENTS):
     return preprocessor
 
 
-def make_pipeline(model, encoding = ENCODING, scale = True, pca = PCA_COMPONENTS):
+def make_pipeline(model, encoding = ENCODING, scale = True, pca = PCA_COMPONENTS, log_income = False):
     """Preprocessing followed by an (unfitted) copy of the model."""
     return Pipeline([
-        ("preprocess", make_preprocessor(encoding, scale = scale, pca = pca)),
+        ("preprocess", make_preprocessor(encoding, scale = scale, pca = pca, log_income = log_income)),
         ("model", clone(model)),
     ])
 
@@ -140,11 +150,11 @@ def scores(y_true, proba, threshold = THRESHOLD):
     }
 
 
-def evaluate(model, X, y, cv_splits, encoding = ENCODING, scale = True, pca = PCA_COMPONENTS):
+def evaluate(model, X, y, cv_splits, encoding = ENCODING, scale = True, pca = PCA_COMPONENTS, log_income = False):
     """Train and validate one model on every fold. Returns one row per fold and group of applicants."""
     rows = []
     for k, (tr, va) in enumerate(cv_splits, start = 1):
-        pipeline = make_pipeline(model, encoding, scale, pca)
+        pipeline = make_pipeline(model, encoding, scale, pca, log_income)
         pipeline.fit(X.iloc[tr], y.iloc[tr])                  # fitted with the training part only
         proba = pipeline.predict_proba(X.iloc[va])[:, 1]
         y_val, no_default = y.iloc[va].to_numpy(), without_default(X.iloc[va])
@@ -166,3 +176,36 @@ def decisions(y_true, proba, threshold, ratio = COST_RATIO):
         "Wrong rejections": wrong_rejections,
         "Cost per application": (ratio * wrong_approvals + wrong_rejections) / len(y_true),
     }
+
+
+# ================================================================ saving the tuning results
+def save_search(search, name, preprocessing = None):
+    """Save a fitted GridSearchCV / RandomizedSearchCV in the same format as the other models.
+
+    models/loan_<name>_params.json: {"best_params": {...}}, plus {"preprocessing": {...}} if given
+    (options of the pipeline that are not hyperparameters of the search, e.g. log_income).
+    reports/loan_<name>_trials.csv: one row per combination, with its PR-AUC in each fold.
+    """
+    MODELS_DIR.mkdir(exist_ok = True)
+    REPORTS_DIR.mkdir(exist_ok = True)
+
+    best_params = {key.removeprefix("model__"): value.item() if isinstance(value, np.generic) else value
+                   for key, value in search.best_params_.items()}
+    params_path = MODELS_DIR / f"loan_{name}_params.json"
+    content = {"best_params": best_params, **({"preprocessing": preprocessing} if preprocessing else {})}
+    params_path.write_text(json.dumps(content, indent = 2) + "\n", encoding = "utf-8")
+
+    results = pd.DataFrame(search.cv_results_)
+    trials = pd.DataFrame(results["params"].tolist()).rename(columns = lambda key: key.removeprefix("model__"))
+    trials.insert(0, "trial", results.index + 1)
+    trials["mean_ap"] = results["mean_test_score"]
+    trials["std_ap"] = results["std_test_score"]
+    for k in range(search.n_splits_):
+        trials[f"fold_{k + 1}_ap"] = results[f"split{k}_test_score"]
+    trials["rank"] = results["rank_test_score"]
+    trials["mean_fit_time"] = results["mean_fit_time"]
+    trials_path = REPORTS_DIR / f"loan_{name}_trials.csv"
+    trials.to_csv(trials_path, index = False)
+
+    print(f"Saved {params_path.relative_to(PROJECT_ROOT)} and {trials_path.relative_to(PROJECT_ROOT)} "
+          f"({len(trials)} combinations)")
