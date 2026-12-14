@@ -128,7 +128,7 @@ The whole analysis is in `notebooks/00_loan_approval_eda.ipynb`, with the explan
 - Exclude `loan_int_rate` from the models, because it is set by the lender together with the decision (possible data leakage, see section 3).
 - Encode all the categorical variables with one-hot or dummies (no ordinal encoding), and scale the numeric ones when the model needs it. Check whether dimensionality reduction (PCA) is needed. Both questions are answered with the logistic regression in `notebooks/02_loan_logistic_regression.ipynb` (sections 1 and 2) and apply to all the models: **dummies** (same performance as one-hot, but interpretable coefficients) and **no PCA** (the difference in performance is small, so we choose not to use it to keep the model interpretable).
 - Deal with the class imbalance and evaluate also inside the group without previous defaults.
-- Tune the hyperparameters of each model with grid search, random search and Bayesian optimisation (scikit-optimize), with the same budget, PR-AUC as the metric and the same cross-validation folds, and compare the three methods.
+- Tune the hyperparameters of each model with PR-AUC as the metric and the same cross-validation folds. We consider three search methods (grid search, random search and Bayesian optimisation with scikit-optimize) and use one or another depending on the model: grid search for small search spaces, and random search or Bayesian optimisation when there are many hyperparameters or each model is slow to train.
 - Group the rare category `OTHER` of `person_home_ownership`.
 - Decide which variables to keep once we start modelling, following the table of section 3.
 
