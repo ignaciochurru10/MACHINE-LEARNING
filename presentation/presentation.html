@@ -107,6 +107,7 @@
   .bigcard{padding:30px 32px 32px;display:flex;flex-direction:column}
   .bigcard h3{font-size:25px;margin-bottom:12px;white-space:nowrap}
   .bigcard p{font-size:25px;line-height:1.35}
+  .tpl{display:none!important}
   /* sketch placeholders */
   .ph{border:2px dashed #b9b2a3;background:repeating-linear-gradient(135deg,#faf8f5 0 14px,#f3f0eb 14px 28px);color:#6b665c;display:flex;align-items:center;justify-content:center;text-align:center;font-size:18px;padding:16px;min-height:80px}
   .ph span{background:rgba(255,255,255,.85);padding:6px 12px}
@@ -172,22 +173,21 @@
 </section>
 
 <!-- 2 · CONTENTS -->
-<section class="slide" id="contents">
+<section class="tpl" id="contents" hidden>
   <img class="logo" src="" data-logo alt="CUNEF Universidad">
   <div class="kicker">Contents</div>
   <h2>Today's presentation</h2>
   <ul class="toc">
-    <li><span class="n">01</span>The business problem</li>
-    <li><span class="n">02</span>What we set out to do</li>
-    <li><span class="n">03</span>The data</li>
-    <li><span class="n">04</span>The models</li>
-    <li><span class="n">05</span>Best model and business impact</li>
+    <li><span class="n">01</span>What we set out to do</li>
+    <li><span class="n">02</span>The data</li>
+    <li><span class="n">03</span>The models</li>
+    <li><span class="n">04</span>Best model and business impact</li>
   </ul>
   <div class="foot"><span>Loan approval classification</span><span class="pg"></span></div>
 </section>
 
 <!-- 3 · CONTENTS, FOCUS 01 -->
-<section class="slide toc-slide" data-focus="1"></section>
+
 
 <!-- 4 · SIZE OF CONSUMER LENDING -->
 <section class="slide">
@@ -206,7 +206,7 @@
     </div>
   </div>
   <div class="src">Source: Federal Reserve, H.8 release (11 Dec 2026), all commercial banks, seasonally adjusted, November 2026 average: consumer loans $1,934.7B; loans and leases $14,276.9B; total assets $26,217.6B.</div>
-  <div class="foot"><span>01 · The business problem</span><span class="pg"></span></div>
+  <div class="foot"><span>The business problem</span><span class="pg"></span></div>
 </section>
 
 <!-- 5 · SMALL SHARE, BIG LOSSES -->
@@ -225,7 +225,7 @@
     </div>
   </div>
   <div class="src">Source: Federal Reserve, charge-off rates, all banks, seasonally adjusted, 2026 Q3 (annualised); balances from H.8, Nov 2026. Our estimate: $1,934.7B × 2.62% ≈ $50.7B consumer losses vs $14,276.9B × 0.54% ≈ $77.1B on all loans.</div>
-  <div class="foot"><span>01 · The business problem</span><span class="pg"></span></div>
+  <div class="foot"><span>The business problem</span><span class="pg"></span></div>
 </section>
 
 <!-- 6 · ASYMMETRIC COST -->
@@ -247,7 +247,7 @@
     </div>
   </div>
   <div class="src">Illustrative figures from our dataset (average loan and average interest rate), before any recovery. The dataset has no real cost column.</div>
-  <div class="foot"><span>01 · The business problem</span><span class="pg"></span></div>
+  <div class="foot"><span>The business problem</span><span class="pg"></span></div>
 </section>
 
 <!-- 7 · WHY TODAY'S PROCESS FALLS SHORT -->
@@ -274,11 +274,11 @@
   </div>
   <div class="grow"></div>
   <p class="serif" style="font-size:28px;line-height:1.3;margin-top:26px;margin-bottom:40px;max-width:1120px">Goal: <span class="o">faster</span> answers, <span class="o">consistent</span> decisions, and <span class="o">fewer risky loans</span> getting through.</p>
-  <div class="foot"><span>01 · The business problem</span><span class="pg"></span></div>
+  <div class="foot"><span>The business problem</span><span class="pg"></span></div>
 </section>
 
 <!-- 8 · CONTENTS, FOCUS 02 -->
-<section class="slide toc-slide" data-focus="2"></section>
+<section class="slide toc-slide" data-focus="1"></section>
 
 <!-- 9 · THE PITCH -->
 <section class="slide">
@@ -290,7 +290,7 @@
     <div class="step bigcard"><div class="emo">🛑</div><h3><span class="o">2 ·</span> Avoid bad approvals</h3><p class="muted">Fewest wrong approvals, not best accuracy.</p></div>
     <div class="step bigcard"><div class="emo">🔍</div><h3><span class="o">3 ·</span> Explain every decision</h3><p class="muted">Weights an analyst can read.</p></div>
   </div>
-  <div class="foot"><span>02 · What we set out to do</span><span class="pg"></span></div>
+  <div class="foot"><span>01 · What we set out to do</span><span class="pg"></span></div>
 </section>
 
 <!-- 10 · WHY ACCURACY IS NOT ENOUGH -->
@@ -308,11 +308,11 @@
     <div class="col card bigcard"><div class="bignum" style="font-size:60px;color:var(--blue)">PR-AUC</div><h3 style="margin-top:10px">Not accuracy</h3><p class="muted">Plus precision and recall.</p></div>
     <div class="col card bigcard"><div class="bignum" style="font-size:60px">9 : 1</div><h3 style="margin-top:10px">Cost-based threshold</h3><p class="muted">Ratios 1 to 15 tested.</p></div>
   </div>
-  <div class="foot"><span>02 · What we set out to do</span><span class="pg"></span></div>
+  <div class="foot"><span>01 · What we set out to do</span><span class="pg"></span></div>
 </section>
 
 <!-- 11 · CONTENTS, FOCUS 03 -->
-<section class="slide toc-slide" data-focus="3"></section>
+<section class="slide toc-slide" data-focus="2"></section>
 
 <!-- 12 · DATASET CARD -->
 <section class="slide">
@@ -331,7 +331,7 @@
     <div class="col card blue"><h3>Typical loan</h3><p class="muted">Average <b>$9,583</b> (median $8,000), capped at $35,000. Average rate 11.0%.</p></div>
     <div class="col card"><h3>Keep in mind</h3><p class="muted">The target is the <b>recorded decision</b> (1 = approved, 0 = rejected), not observed repayment. Mostly synthetic data.</p></div>
   </div>
-  <div class="foot"><span>03 · The data</span><span class="pg"></span></div>
+  <div class="foot"><span>02 · The data</span><span class="pg"></span></div>
 </section>
 
 <!-- 13b · EDA: LOAN AMOUNT, INTEREST RATE, EXPERIENCE -->
@@ -447,7 +447,7 @@
     <div class="card blue" style="flex:1;padding:16px 22px"><div class="bignum" style="font-size:40px">0</div><p class="muted" style="font-size:15px">plausible records break the rule. Only the <b>5</b> impossible ages (100–125 yrs of experience) did, and were removed.</p></div>
     <div class="card blue" style="flex:1;padding:16px 22px"><div class="bignum" style="font-size:40px">169</div><p class="muted" style="font-size:15px">valid records would have been wrongly flagged had we capped age at 48 first.</p></div>
   </div>
-  <div class="foot"><span>03 · The data</span><span class="pg"></span></div>
+  <div class="foot"><span>02 · The data</span><span class="pg"></span></div>
 </section>
 
 <!-- 13c · EDA: HYPOTHESES VS DATA -->
@@ -468,7 +468,7 @@
   </table>
   <p class="muted" style="font-size:17px;margin-top:14px">Age, experience and credit history carry the same information (correlations 0.84–0.95), so only age is kept.</p>
   <div class="src">EDA notebook, sections 3.10 – 3.12.5.</div>
-  <div class="foot"><span>03 · The data</span><span class="pg"></span></div>
+  <div class="foot"><span>02 · The data</span><span class="pg"></span></div>
 </section>
 
 <!-- 14 · DATA DECISIONS -->
@@ -486,7 +486,7 @@
       <tr><td><code>OTHER</code> home ownership</td><td><span class="tag g">Grouped</span></td><td>Only 117 applications (0.26%), so merged with RENT.</td></tr>
     </tbody>
   </table>
-  <div class="foot"><span>03 · The data</span><span class="pg"></span></div>
+  <div class="foot"><span>02 · The data</span><span class="pg"></span></div>
 </section>
 
 <!-- 15 · FINAL SETUP -->
@@ -513,19 +513,19 @@
       </table>
     </div>
   </div>
-  <div class="foot"><span>03 · The data</span><span class="pg"></span></div>
+  <div class="foot"><span>02 · The data</span><span class="pg"></span></div>
 </section>
 
 <!-- 17 · CONTENTS, FOCUS 04 -->
-<section class="slide toc-slide" data-focus="4"></section>
+<section class="slide toc-slide" data-focus="3"></section>
 
 <!-- 18 · MODELS CONTENTS -->
 <section class="slide" id="models-contents">
   <img class="logo" src="" data-logo alt="CUNEF Universidad">
-  <div class="kicker">04 · The models</div>
+  <div class="kicker">03 · The models</div>
   <h2>Five models, same data, same rules</h2>
   <ul class="toc"><li><span class="n">01</span>Logistic regression</li><li><span class="n">02</span>SVM</li><li><span class="n">03</span>CART (decision tree)</li><li><span class="n">04</span>Random forest</li><li><span class="n">05</span>XGBoost</li></ul>
-  <div class="foot"><span>04 · The models</span><span class="pg"></span></div>
+  <div class="foot"><span>03 · The models</span><span class="pg"></span></div>
 </section>
 
 <!-- MODEL 1 FOCUS -->
@@ -549,7 +549,7 @@
       <div class="ph" style="flex:1"><span>CV result: PR-AUC (all / hard group) · ROC-AUC</span></div>
     </div>
   </div>
-  <div class="foot"><span>04 · The models · Logistic regression</span><span class="pg"></span></div>
+  <div class="foot"><span>03 · The models · Logistic regression</span><span class="pg"></span></div>
 </section>
 
 <!-- MODEL 1 · THRESHOLD -->
@@ -565,7 +565,7 @@
       <div class="ph" style="min-height:70px"><span>Sensitivity: threshold for ratios 1, 3, 5, 9, 15</span></div>
     </div>
   </div>
-  <div class="foot"><span>04 · The models · Logistic regression</span><span class="pg"></span></div>
+  <div class="foot"><span>03 · The models · Logistic regression</span><span class="pg"></span></div>
 </section>
 
 <!-- MODEL 1 · WEIGHTS -->
@@ -581,7 +581,7 @@
       <div class="ph" style="flex:1"><span>Variable 3: effect + business meaning</span></div>
     </div>
   </div>
-  <div class="foot"><span>04 · The models · Logistic regression</span><span class="pg"></span></div>
+  <div class="foot"><span>03 · The models · Logistic regression</span><span class="pg"></span></div>
 </section>
 
 <!-- MODEL 2 FOCUS -->
@@ -605,7 +605,7 @@
       <div class="ph" style="flex:1"><span>CV result: PR-AUC (all / hard group) · ROC-AUC</span></div>
     </div>
   </div>
-  <div class="foot"><span>04 · The models · SVM</span><span class="pg"></span></div>
+  <div class="foot"><span>03 · The models · SVM</span><span class="pg"></span></div>
 </section>
 
 <!-- MODEL 2 · THRESHOLD -->
@@ -621,7 +621,7 @@
       <div class="ph" style="min-height:70px"><span>Sensitivity: threshold for ratios 1, 3, 5, 9, 15</span></div>
     </div>
   </div>
-  <div class="foot"><span>04 · The models · SVM</span><span class="pg"></span></div>
+  <div class="foot"><span>03 · The models · SVM</span><span class="pg"></span></div>
 </section>
 
 <!-- MODEL 2 · WEIGHTS -->
@@ -637,7 +637,7 @@
       <div class="ph" style="flex:1"><span>Variable 3: effect + business meaning</span></div>
     </div>
   </div>
-  <div class="foot"><span>04 · The models · SVM</span><span class="pg"></span></div>
+  <div class="foot"><span>03 · The models · SVM</span><span class="pg"></span></div>
 </section>
 
 <!-- MODEL 3 FOCUS -->
@@ -661,7 +661,7 @@
       <div class="ph" style="flex:1"><span>CV result: PR-AUC (all / hard group) · ROC-AUC</span></div>
     </div>
   </div>
-  <div class="foot"><span>04 · The models · CART (decision tree)</span><span class="pg"></span></div>
+  <div class="foot"><span>03 · The models · CART (decision tree)</span><span class="pg"></span></div>
 </section>
 
 <!-- MODEL 3 · THRESHOLD -->
@@ -677,7 +677,7 @@
       <div class="ph" style="min-height:70px"><span>Sensitivity: threshold for ratios 1, 3, 5, 9, 15</span></div>
     </div>
   </div>
-  <div class="foot"><span>04 · The models · CART (decision tree)</span><span class="pg"></span></div>
+  <div class="foot"><span>03 · The models · CART (decision tree)</span><span class="pg"></span></div>
 </section>
 
 <!-- MODEL 3 · WEIGHTS -->
@@ -693,7 +693,7 @@
       <div class="ph" style="flex:1"><span>Variable 3: effect + business meaning</span></div>
     </div>
   </div>
-  <div class="foot"><span>04 · The models · CART (decision tree)</span><span class="pg"></span></div>
+  <div class="foot"><span>03 · The models · CART (decision tree)</span><span class="pg"></span></div>
 </section>
 
 <!-- MODEL 4 FOCUS -->
@@ -717,7 +717,7 @@
       <div class="ph" style="flex:1"><span>CV result: PR-AUC (all / hard group) · ROC-AUC</span></div>
     </div>
   </div>
-  <div class="foot"><span>04 · The models · Random forest</span><span class="pg"></span></div>
+  <div class="foot"><span>03 · The models · Random forest</span><span class="pg"></span></div>
 </section>
 
 <!-- MODEL 4 · THRESHOLD -->
@@ -733,7 +733,7 @@
       <div class="ph" style="min-height:70px"><span>Sensitivity: threshold for ratios 1, 3, 5, 9, 15</span></div>
     </div>
   </div>
-  <div class="foot"><span>04 · The models · Random forest</span><span class="pg"></span></div>
+  <div class="foot"><span>03 · The models · Random forest</span><span class="pg"></span></div>
 </section>
 
 <!-- MODEL 4 · WEIGHTS -->
@@ -749,7 +749,7 @@
       <div class="ph" style="flex:1"><span>Variable 3: effect + business meaning</span></div>
     </div>
   </div>
-  <div class="foot"><span>04 · The models · Random forest</span><span class="pg"></span></div>
+  <div class="foot"><span>03 · The models · Random forest</span><span class="pg"></span></div>
 </section>
 
 <!-- MODEL 5 FOCUS -->
@@ -773,7 +773,7 @@
       <div class="ph" style="flex:1"><span>CV result: PR-AUC (all / hard group) · ROC-AUC</span></div>
     </div>
   </div>
-  <div class="foot"><span>04 · The models · XGBoost</span><span class="pg"></span></div>
+  <div class="foot"><span>03 · The models · XGBoost</span><span class="pg"></span></div>
 </section>
 
 <!-- MODEL 5 · THRESHOLD -->
@@ -789,7 +789,7 @@
       <div class="ph" style="min-height:70px"><span>Sensitivity: threshold for ratios 1, 3, 5, 9, 15</span></div>
     </div>
   </div>
-  <div class="foot"><span>04 · The models · XGBoost</span><span class="pg"></span></div>
+  <div class="foot"><span>03 · The models · XGBoost</span><span class="pg"></span></div>
 </section>
 
 <!-- MODEL 5 · WEIGHTS -->
@@ -805,11 +805,11 @@
       <div class="ph" style="flex:1"><span>Variable 3: effect + business meaning</span></div>
     </div>
   </div>
-  <div class="foot"><span>04 · The models · XGBoost</span><span class="pg"></span></div>
+  <div class="foot"><span>03 · The models · XGBoost</span><span class="pg"></span></div>
 </section>
 
 <!-- CONTENTS, FOCUS 05 -->
-<section class="slide toc-slide" data-focus="5"></section>
+<section class="slide toc-slide" data-focus="4"></section>
 
 <!-- TEST COMPARISON -->
 <section class="slide">
@@ -821,7 +821,7 @@
     <tbody><tr><td>Logistic regression</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td></tr><tr><td>SVM</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td></tr><tr><td>CART (decision tree)</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td></tr><tr><td>Random forest</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td></tr><tr><td>XGBoost</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td><td style="color:#999">…</td></tr></tbody>
   </table>
   <p class="muted" style="font-size:17px;margin-top:12px">Each model at its own cost-based threshold. Best value per column highlighted.</p>
-  <div class="foot"><span>05 · Best model and business impact</span><span class="pg"></span></div>
+  <div class="foot"><span>04 · Best model and business impact</span><span class="pg"></span></div>
 </section>
 
 <!-- BEST MODEL -->
@@ -836,7 +836,7 @@
       <div class="ph" style="flex:1"><span>How explainable: what an analyst can read from it</span></div>
     </div>
   </div>
-  <div class="foot"><span>05 · Best model and business impact</span><span class="pg"></span></div>
+  <div class="foot"><span>04 · Best model and business impact</span><span class="pg"></span></div>
 </section>
 
 <!-- BUSINESS IMPACT -->
@@ -850,7 +850,7 @@
     <div class="col card bigcard"><div class="bignum" style="font-size:60px">__ h</div><h3 style="margin-top:10px">Analyst hours</h3><p class="muted">Saved, assuming __ minutes per manual review</p></div>
   </div>
   <div class="ph" style="margin-top:24px;min-height:60px"><span>Baseline to compare against: approve-all / reject-all / current rule</span></div>
-  <div class="foot"><span>05 · Best model and business impact</span><span class="pg"></span></div>
+  <div class="foot"><span>04 · Best model and business impact</span><span class="pg"></span></div>
 </section>
 
 <!-- CONCLUSIONS -->
@@ -863,7 +863,7 @@
     <div class="ph" style="flex:1"><span>2 · What drives approval</span></div>
     <div class="ph" style="flex:1"><span>3 · Limits: synthetic data, label = decision, young applicants</span></div>
   </div>
-  <div class="foot"><span>05 · Best model and business impact</span><span class="pg"></span></div>
+  <div class="foot"><span>04 · Best model and business impact</span><span class="pg"></span></div>
 </section>
 
 </div></div>
