@@ -18,7 +18,7 @@ This repository contains our group work for the course. We chose a real problem 
 - **Data:** Loan Approval Classification Dataset (Kaggle), 45,000 applications and 14 columns. After removing 5 applications with an impossible age, 44,995 rows.
 - **Method:** one stratified 80/20 train/test split, 5-fold cross-validation inside the training set, the same folds, features and metrics for every model, hyperparameters tuned with PR-AUC, and a decision threshold chosen with an explicit cost ratio (one wrong approval costs as much as 9 wrong rejections).
 - **Models:** logistic regression (base model), SVM, CART, Random Forest and XGBoost.
-- **Result:** XGBoost is the best model (test ROC-AUC 0.963, PR-AUC 0.898). With the chosen threshold it makes 2 to 4 wrong approvals in 8,999 test applications (see section 8).
+- **Result.** XGBoost leads the five-fold comparison with mean average precision 0.89828. Its OOF threshold is 0.95. Test AP is 0.89828 on 8,999 applications.
 
 ## What the assignment asks for, and where it is
 
@@ -44,7 +44,7 @@ The first assignment is part of this one. We corrected every comment of the inst
 |---|---|
 | The model reproduces recorded decisions and the cost of the mistakes is unknown | Section 1 explains what the target means and shows an illustrative cost ratio (about 9 to 1) calculated with the amounts of the dataset. The cost ratio is used to choose the decision threshold (section 7) |
 | The EDA needed to be extended and to end in conclusions and actions | The EDA notebook was extended, and its last section has a table with what we found and did for each variable |
-| The age rule | Ages above 120 years are impossible and those 5 applications are removed. We do not use a threshold estimated from the data, so there is no leakage |
+| The age rule | We use 120 years as a fixed plausibility limit. This excludes five applications without estimating a cutoff on the sample. |
 | Work experience | It is checked against the original age (`person_age - 16`): no applicant has more experience than the age allows |
 | Partition and excluded variables | Sections 4 and 5 explain the split and why each variable is kept or excluded |
 | Library versions and notebook numbering | `requirements.txt` has the exact versions, and the notebooks are numbered in the order they must be run |
@@ -53,7 +53,7 @@ The first assignment is part of this one. We corrected every comment of the inst
 
 Lending is one of the main businesses of a bank, and also one of its main risks. Every time someone asks for a loan, the bank has to decide whether to approve it or not. It is not an easy decision, because both mistakes cost money. If the bank approves a loan that is never paid back, it loses that money. If it rejects a client who would have paid without problems, it loses the interest and also the client.
 
-Right now a lot of this work is still done by analysts reviewing each application by hand, or with fixed rules like "reject if income is below X". Doing it by hand is slow and two analysts can take different decisions for the same case. Fixed rules are faster, but they look at each variable on its own and miss combinations: a loan of 10,000 can be fine for someone with a high income and very risky for someone with a low one.
+The modelling exercise compares predicted approvals and rejections with the recorded decisions. Each application receives one of these two predictions.
 
 What we want to do is build a model that predicts, from the information in the application, whether a loan will be approved or rejected. It could be used to speed up the easy cases and leave the doubtful ones to a person, to take decisions in a more consistent way, and to give an answer to the client much faster.
 
@@ -128,7 +128,7 @@ This is a supervised learning problem, and more exactly a **binary classificatio
 | F1 | Mean of precision and recall | Reported |
 | Accuracy | Share of correct predictions | Only as a reference |
 
-We use PR-AUC and not ROC-AUC to choose because, when most applications are rejected, ROC-AUC can look good even if the model is not good at finding the approved ones. We do not use F1 or accuracy to choose, because they depend on a threshold and they count both mistakes as equal, which is not true in this problem.
+We use **average precision (AP)**, computed by `average_precision_score` and labelled PR-AUC in the tables. It weights precision by increments in recall. The primary selection criterion is mean AP across the five training folds. We use the lower out-of-fold cost to break an exact tie. ROC-AUC and metrics on the held-out applications provide additional context.
 
 Every metric is calculated for **all the applicants** and also for **the applicants without previous defaults**. Nobody with a previous default is approved, so that half of the data is easy, and the real difficulty is in the other half, where the classes are almost balanced.
 
@@ -151,13 +151,13 @@ The whole analysis is in `notebooks/00_loan_approval_eda.ipynb`, written in Engl
 
 - `loan_status` is not balanced: 78% rejected and 22% approved. We need metrics that look at both classes, and we also test class weights.
 - `previous_loan_defaults_on_file` is the most important variable (Cramér's V of 0.54). No applicant with a previous default is approved (0 out of 22,856), while 45.2% of the applicants without it are. So half of the dataset is easy, and the real difficulty is in the other half, where the classes are almost balanced.
-- `person_gender` has no relation with the target (22.2% approved for men and for women, Cramér's V of 0.001) and `person_education` almost none (Cramér's V of 0.007). The most related categorical variables after the previous defaults are `person_home_ownership` (0.26) and `loan_intent` (0.14).
+- `person_gender` has very little association with the target (22.20% approved for men and 22.25% for women, Cramér's V of 0.001) and `person_education` almost none (Cramér's V of 0.007). The most related categorical variables after the previous defaults are `person_home_ownership` (0.26) and `loan_intent` (0.14).
 - `person_age` and `person_emp_exp` carry almost the same information (correlation of 0.95), and `cb_person_cred_hist_length` is also very related to them (0.88 with the age). This matters for the models that do not like correlated variables.
 - The two numeric variables most related to the target are `loan_percent_income` (correlation of 0.38) and `loan_int_rate` (0.33). Their effect is not a straight line: the approval rate jumps when the loan is 25% of the income (from 48% to 84-90% among applicants without previous defaults) and rises faster above an interest rate of 14%.
 - `credit_score` looks useless on its own (correlation of -0.01), but among applicants without previous defaults it has a clear inverse relation with the target (-0.20), which is hidden by the previous defaults.
 - The approval rate goes slightly down with the age and the experience, and approved applications have a lower median income and a higher interest rate and loan-to-income ratio. This is not what we would expect, so we keep in mind the meaning of `loan_status` (1 = approved, as described on Kaggle) in every conclusion.
 
-**What the EDA decided for the modelling:** remove the 5 impossible ages, group `OTHER` in `person_home_ownership`, exclude `loan_int_rate` from the models (possible leakage), evaluate also without previous defaults, and look at the variables that repeat each other. These decisions are explained in the next section.
+**What the EDA decided for the modelling:** remove the 5 impossible ages, use a fixed housing reference group after splitting, exclude `loan_int_rate` from the models (possible leakage), evaluate also without previous defaults, and look at the variables that repeat each other. These decisions are explained in the next section.
 
 ## 5. Dataset partitioning and feature selection
 
@@ -165,7 +165,7 @@ The whole analysis is in `notebooks/00_loan_approval_eda.ipynb`, written in Engl
 
 We split the data once, at the beginning of the modelling phase, into **80% for training and 20% for testing** (35,996 and 8,999 applications), with a fixed random seed (42) so that everybody gets the same split. The split is **stratified by `loan_status`**, so that both parts keep the 22.2% of approved applications.
 
-- The **test set is used once**, at the end, to report the final result. No decision is taken with it: not the variables, the encoding, the hyperparameters or the threshold.
+- We reserve the test rows for reporting. Hyperparameter selection, threshold optimisation and the ranking in notebook 07 use only training folds.
 - For the hyperparameters and to compare the models we use **5-fold cross-validation inside the training set**, instead of a fixed validation set (for example 70/10/20). Every training row is used for validation once, and the result is the mean of five estimates, so it is more stable than one single validation set. Each fold has about 7,200 rows.
 - The folds are **stratified by `loan_status` and by `previous_loan_defaults_on_file`**, so that every fold keeps the share of approved applications and the share of applicants with previous defaults. The notebook shows that a plain `KFold` would leave differences of more than one point between folds, and that our folds differ by 0.01 points at most.
 - **The same folds are used for every model** (they are saved in the column `fold` of `data/processed/train.parquet`), so the differences between models are not caused by the split.
@@ -181,7 +181,7 @@ We split the data once, at the beginning of the modelling phase, into **80% for 
 | `person_emp_exp` | Excluded from all the models | It is almost the same as `person_age` (correlation of 0.95) and has the same weak relation with the target. Linear models are sensitive to this redundancy (VIF of 11 for the experience and 14 for the age), and we want their coefficients to be interpretable. We keep `person_age`, the variable most related to the other two |
 | `cb_person_cred_hist_length` | Excluded from all the models | It is also very related to the age (0.88) and to the experience (0.84), and its relation with the target is just as weak. Once it and the experience are dropped, every numeric variable has a VIF of at most 2.1 |
 | `previous_loan_defaults_on_file` | Kept | It works as a strict rule (nobody with a previous default is approved). It is the main variable, and it is the reason why we also evaluate inside the group without previous defaults. It comes from the applicant's credit file, which the bank consults before deciding, so, unlike the interest rate, it is information available when the application arrives and it does not cause leakage |
-| `person_home_ownership` | Kept, grouping `OTHER` | `OTHER` has only 117 applications (0.26%), so it is grouped with `RENT`, the category with the most similar approval rate |
+| `person_home_ownership` | Fixed reference group | After splitting, we encode `OTHER` with `RENT`. We reserve explicit indicators for ownership and mortgage. This convention discards the distinction between the other two labels and uses no approval rates. |
 
 ### 5.3. Transformations and encoding
 
@@ -201,11 +201,11 @@ This is the most delicate point of the project, so we write it down for every st
 | Choice of encoding and PCA | The training part of each fold | The validation fold | `02` |
 | Hyperparameter search | The training part of each fold (4/5 of the training set) | The validation fold (1/5 of the training set), PR-AUC | `02` to `06` |
 | Decision threshold | A model trained on 4 folds, for each fold | Its predictions on the fold it did not see (out-of-fold) over the whole training set | `02` to `06` |
-| Cross-validation comparison of the models | The training part of each fold | The validation fold | `07` |
+| Selection of the final model | The training part of each fold | Mean validation AP, then OOF cost if tied | `07` |
 | **Final training** | **The whole training set (35,996 rows)** | - | `02` to `06` |
-| **Final evaluation** | - | **The test set (8,999 rows), used once** | `02` to `07` |
+| **Final evaluation** | **All training rows** | **The 8,999 test applications with fixed thresholds** | `02` to `07` |
 
-The test set is never used to choose a variable, a hyperparameter or a threshold. The cross-validation results are a little optimistic, because the same folds chose the hyperparameters, and that is why the final result is the one of the test set.
+The validation results inform tuning, so they may be optimistic. The individual notebooks report test metrics and notebook 07 reproduces them after selecting a model from training data. The label patterns were also explored during the initial EDA. A fresh external sample would be needed for a fully independent assessment.
 
 ## 6. Models and hyperparameter selection
 
@@ -217,7 +217,7 @@ We train one notebook per model. All of them load the same split and folds with 
 
 - **Grid search** when the space is small enough to try every combination (logistic regression, SVM and CART).
 - **Random search** for the Random Forest: its full grid has 7,200 combinations and each one trains hundreds of trees, so we try 48 random combinations, which explores every hyperparameter at the same time.
-- **Bayesian optimisation** (scikit-optimize) for XGBoost, which has 10 hyperparameters: 256 trials, where each new trial is chosen using the results of the previous ones.
+- **Bayesian optimisation** for XGBoost. We start with 20 random candidates and use a Gaussian process with expected improvement for the remaining 236. All 256 use the same five folds. We fix the seed at 42 and use two threads per XGBoost fit in both notebooks.
 
 | Model | Notebook | Search | Combinations | Selected hyperparameters | PR-AUC, cross-validation |
 |---|---|---|---|---|---|
@@ -225,7 +225,7 @@ We train one notebook per model. All of them load the same split and folds with 
 | SVM | `03_loan_svm.ipynb` | Grid | 320 | RBF kernel, `C` = 10, `gamma` = 0.1, no class weights | 0.843 |
 | CART | `04_loan_cart.ipynb` | Grid | 288 | Gini, no depth limit, `min_samples_leaf` = 20, `ccp_alpha` = 0.0001 | 0.862 |
 | Random Forest | `05_loan_random_forest.ipynb` | Random | 48 of 7,200 | 500 trees, no depth limit, `min_samples_leaf` = 5, `max_features` = 0.8, entropy | 0.888 |
-| XGBoost | `06_loan_xgboost.ipynb` | Bayesian | 256 | 401 trees, depth 8, learning rate 0.069, and regularisation (see `models/loan_xgboost_params.json`) | 0.898 |
+| XGBoost | `06_loan_xgboost.ipynb` | Bayesian | 256 | Trial 237, 1459 trees, depth 10, learning rate 0.03362. Full settings in `models/loan_xgboost_params.json` | 0.898 |
 
 The selected hyperparameters of every model are saved in `models/` and the results of every combination are saved in `reports/`.
 
@@ -233,7 +233,7 @@ The selected hyperparameters of every model are saved in `models/` and the resul
 
 | Model | Hyperparameters and values | Why these values |
 |---|---|---|
-| Logistic regression | `C`: 0.0001 to 1,000 (8 values, log scale); `l1_ratio`: 0, 0.5, 1 (L2, mix, L1); `class_weight`: none or balanced. 48 combinations | `C` controls how much the coefficients are shrunk. The three penalties and the class weights are the usual options. The `saga` solver supports all of them |
+| Logistic regression | `C` from 0.0001 to 1,000 (eight powers of ten), `l1_ratio` of 0, 0.5 or 1, and class weights of none or balanced | The 48 combinations cover L2, elastic net and L1 with the saga solver. Setting `penalty="elasticnet"` explicitly lets the solver use all three values of `l1_ratio` in scikit-learn 1.6.1. |
 | SVM | Linear kernel (`C`, 8 values), RBF kernel (`C`: 8 values, `gamma`: 9 values) and polynomial kernel (`C`, `gamma`, `degree` 2 or 3, `coef0` 0 or 1), each with and without class weights. 320 combinations | To see whether a non-linear boundary helps and which kernel is best. Separate dictionaries avoid testing parameters that a kernel ignores |
 | CART | `criterion`: gini, entropy; `max_depth`: 3, 5, 7, 10, 15, none; `min_samples_leaf`: 1, 20, 50, 100; `ccp_alpha`: 0, 0.0001, 0.001; `class_weight`: none or balanced. 288 combinations | From a very simple tree to no limit. A minimum leaf size and pruning limit the tree better than a fixed depth |
 | Random Forest | `n_estimators`: 100 to 500; `max_depth`: 5, 8, 12, 16, none; `min_samples_leaf`: 1 to 20; `max_features`: sqrt, 0.3, 0.5, 0.8; `criterion`; `class_weight`; `max_samples`. 48 random combinations of 7,200 | The number of trees curve flattens around 200 to 300. A random search explores all the hyperparameters at once, which is more efficient than a grid when only some of them matter |
@@ -243,81 +243,95 @@ The selected hyperparameters of every model are saved in `models/` and the resul
 
 | Model | PR-AUC | ROC-AUC | ROC-AUC without previous defaults |
 |---|---|---|---|
-| Logistic regression (base) | 0.814 (0.006) | 0.937 | 0.818 |
-| SVM | 0.843 (0.007) | 0.941 | 0.832 |
-| CART | 0.862 (0.007) | 0.949 | 0.852 |
-| Random Forest | 0.888 (0.006) | 0.959 | 0.882 |
-| XGBoost | 0.896 (0.007) | 0.963 | 0.892 |
+| Logistic regression | 0.8143 (0.0060) | 0.9368 | 0.8179 |
+| SVM | 0.8434 (0.0070) | 0.9409 | 0.8319 |
+| CART | 0.8617 (0.0068) | 0.9487 | 0.8524 |
+| Random Forest | 0.8876 (0.0064) | 0.9592 | 0.8824 |
+| XGBoost | 0.8983 (0.0078) | 0.9638 | 0.8955 |
 
-Each model beats the previous one in all the 5 folds. XGBoost has 0.896 here and 0.898 in the table above, because XGBoost does not give exactly the same result on every computer.
+**Selection on training data.** The first criterion is mean AP across the five validation folds. Lower cost at the model's own OOF threshold breaks an exact tie. A separate cost column makes the decision trade-off explicit.
+
+| Model | Mean CV AP | OOF threshold | OOF recall | OOF cost |
+|---|---:|---:|---:|---:|
+| XGBoost | 0.89828 | 0.95 | 0.4434 | 0.12821 |
+| Random Forest | 0.88762 | 0.93 | 0.4325 | 0.12813 |
+| CART | 0.86169 | 0.96 | 0.4330 | 0.13151 |
+| SVM | 0.84344 | 0.93 | 0.3404 | 0.15810 |
+| Logistic regression | 0.81431 | 0.83 | 0.2424 | 0.18588 |
+
+XGBoost ranks first on mean AP. Random Forest has the lowest OOF cost. Test results are excluded from both calculations.
 
 Some things we saw while tuning:
 
 - A decision tree with no limits memorises the training data (PR-AUC of 1.0 on training and 0.575 on validation). Limiting the leaf size and pruning lifts the validation PR-AUC to 0.862.
-- The Random Forest fits the training data perfectly too, but averaging 500 different trees gives a much better validation result than one tree. More than about 200 trees hardly improves it.
+- The base Random Forest's training AP was 1.0000 against validation AP of 0.8776. Tuning reduced this gap from 0.1224 to 0.1006 (0.9882 training, 0.8876 validation). Some overfitting remains. The held-out AP of 0.8865 agrees closely with the validation estimate.
 - In the logistic regression, tuning changes almost nothing (0.8138 to 0.8143): its limit is being linear, not its hyperparameters.
-- XGBoost improves a little over its default settings (0.893 to 0.898) and the gap between training and validation shrinks by a third.
+- Tuning XGBoost changed validation AP from 0.89299 to 0.89828 and the training–validation gap from 0.07637 to 0.05286.
 
 ## 7. Decision threshold
 
-A model gives a probability, and the threshold turns it into approve or reject. With 0.5 both mistakes count the same, and we have said that they do not. So for every model we choose the threshold that **minimises the cost** `(9 x wrong approvals + wrong rejections) / applications`, using **out-of-fold predictions of the training set** (each row predicted by a model that did not see it), never the test set. The thresholds are 0.83 for the logistic regression, 0.93 for the SVM (calibrated with a sigmoid, because its scores are not probabilities), 0.96 for CART, 0.93 for the Random Forest and 0.92 for XGBoost.
+We minimise `(9 × false approvals + false rejections) / applications` over thresholds 0.01 to 0.99 in steps of 0.01. Each training row receives a score from a model fitted on the other four folds. The SVM uses sigmoid calibration with three inner folds for this step. The thresholds and OOF costs are in section 6.
 
-All of them are high: with a ratio of 9 to 1, the model only approves when it is almost sure. The notebooks also show how the threshold changes with other cost ratios (1, 3, 5, 9 and 15). With a ratio of 1 the best threshold is close to 0.5, and as wrong approvals become more expensive it goes up. This matters because the costs of section 1 are only illustrative.
+A high threshold trades recall for fewer false approvals. Scores need not be calibrated probabilities. Each notebook checks how the threshold changes for ratios 1, 3, 5, 9 and 15. The ratio of 9 is an illustrative assumption.
 
 ## 8. Final evaluation and model comparison
 
-Every final model is trained on the whole training set and applied **once** to the test set (8,999 applications), with the threshold of section 7. These are the results for all the applicants:
+We refit each model on 35,996 training applications and evaluate the fixed configurations on the same 8,999 test applications.
 
 | Model | ROC-AUC | PR-AUC | Threshold | Precision | Recall | Wrong approvals | Wrong rejections | Cost per application |
 |---|---|---|---|---|---|---|---|---|
-| Logistic regression (base) | 0.935 | 0.811 | 0.83 | 0.972 | 0.261 | 15 | 1,478 | 0.179 |
-| SVM | 0.939 | 0.842 | 0.93 | 0.987 | 0.354 | 9 | 1,293 | 0.153 |
-| CART | 0.946 | 0.854 | 0.96 | 0.999 | 0.440 | 1 | 1,119 | 0.125 |
-| Random Forest | 0.958 | 0.886 | 0.93 | 0.998 | 0.438 | 2 | 1,125 | 0.127 |
-| **XGBoost** | **0.963** | **0.898** | 0.92 | 0.998 | **0.465** | 2 | **1,071** | **0.121** |
+| Logistic regression | 0.9347 | 0.8111 | 0.83 | 0.9721 | 0.2610 | 15 | 1,478 | 0.1792 |
+| SVM | 0.9387 | 0.8416 | 0.93 | 0.9874 | 0.3535 | 9 | 1,293 | 0.1527 |
+| CART | 0.9460 | 0.8542 | 0.96 | 0.9989 | 0.4405 | 1 | 1,119 | 0.1253 |
+| Random Forest | 0.9584 | 0.8865 | 0.93 | 0.9977 | 0.4375 | 2 | 1,125 | 0.1270 |
+| XGBoost | 0.9632 | 0.8983 | 0.95 | 0.9989 | 0.4555 | 1 | 1,089 | 0.1220 |
 
-These are the values printed in each model notebook. The notebook `07_loan_model_comparison.ipynb` rebuilds the five final models from the saved hyperparameters and thresholds, checks that they reproduce these results (differences below 0.001 in PR-AUC), and does the comparison below. XGBoost is not exactly reproducible between computers: when it is run on another machine, the same model gives 4 wrong approvals and a cost of 0.124 instead of 2 and 0.121, and a cross-validation PR-AUC of 0.896 instead of 0.898. The conclusions do not change.
+Notebook 07 checks the winning settings and per-fold AP against the trials CSVs, recomputes OOF thresholds and verifies the error counts and costs against the confusion matrices.
 
 **Applicants without previous defaults** (the difficult half), with the same thresholds:
 
 | Model | ROC-AUC | PR-AUC | Precision | Recall | Wrong approvals | Wrong rejections | Cost per application |
 |---|---|---|---|---|---|---|---|
-| Logistic regression (base) | 0.812 | 0.811 | 0.972 | 0.261 | 15 | 1,478 | 0.364 |
-| SVM | 0.826 | 0.842 | 0.987 | 0.354 | 9 | 1,293 | 0.310 |
-| CART | 0.845 | 0.854 | 0.999 | 0.440 | 1 | 1,119 | 0.255 |
-| Random Forest | 0.880 | 0.886 | 0.998 | 0.438 | 2 | 1,125 | 0.258 |
-| **XGBoost** | **0.894** | **0.898** | 0.998 | **0.465** | 2 | **1,071** | **0.246** |
+| Logistic regression | 0.8123 | 0.8112 | 0.9721 | 0.2610 | 15 | 1,478 | 0.3639 |
+| SVM | 0.8255 | 0.8424 | 0.9874 | 0.3535 | 9 | 1,293 | 0.3100 |
+| CART | 0.8445 | 0.8542 | 0.9989 | 0.4405 | 1 | 1,119 | 0.2545 |
+| Random Forest | 0.8802 | 0.8865 | 0.9977 | 0.4375 | 2 | 1,125 | 0.2579 |
+| XGBoost | 0.8941 | 0.8983 | 0.9989 | 0.4555 | 1 | 1,089 | 0.2477 |
 
 **The same models with the default threshold of 0.5** (all the applicants), to see what the cost-based threshold changes:
 
 | Model | Precision | Recall | Wrong approvals | Wrong rejections | Cost per application |
 |---|---|---|---|---|---|
-| Logistic regression | 0.727 | 0.682 | 513 | 637 | 0.584 |
-| SVM | 0.803 | 0.638 | 312 | 725 | 0.393 |
-| CART | 0.799 | 0.663 | 334 | 674 | 0.409 |
-| Random Forest | 0.830 | 0.702 | 287 | 597 | 0.353 |
-| XGBoost | 0.777 | 0.797 | 457 | 406 | 0.502 |
+| Logistic regression | 0.7265 | 0.6815 | 513 | 637 | 0.5838 |
+| SVM | 0.8034 | 0.6375 | 312 | 725 | 0.3926 |
+| CART | 0.7988 | 0.6630 | 334 | 674 | 0.4089 |
+| Random Forest | 0.8302 | 0.7015 | 287 | 597 | 0.3534 |
+| XGBoost | 0.6864 | 0.8910 | 814 | 218 | 0.8383 |
 
-With 0.5 the models find more of the approved applications (recall of 0.64 to 0.80), but they make between 287 and 513 wrong approvals, and the cost per application is 2 to 4 times higher. The cost-based threshold trades some recall for almost no wrong approvals.
+Compare both tables to see how many false approvals the cost rule avoids and how many additional recorded approvals it misses.
 
-What the table says:
+### Paired bootstrap on the test applications
 
-- **The test results are close to the cross-validation results** for every model (for example, 0.898 PR-AUC in the test set against 0.898 in cross-validation for XGBoost, and 0.886 against 0.888 for the Random Forest), so the tuning did not overfit the validation folds.
-- **The ranking of the models is clear**: logistic regression < SVM < CART < Random Forest < XGBoost, in ROC-AUC and PR-AUC. The nonlinear models are better because the approval rate does not change in a straight line (for example, it jumps at a loan-to-income ratio of 0.25), and the ensembles of trees are better than one tree because averaging many trees reduces the variance.
-- **The order is the same in every fold.** In cross-validation each model beats the previous one in 5 of 5 folds. In a paired bootstrap of the test set (2,000 resamples), the PR-AUC differences between neighbouring models are real: for example, XGBoost beats the Random Forest by +0.011 (95% interval from +0.007 to +0.015) in 100% of the resamples.
-- **At the chosen thresholds, the three tree-based models are similar in cost** (0.121 to 0.127). That cost depends on only 1 to 4 wrong approvals (each one counts 9), and the bootstrap shows that the cost differences among XGBoost, the Random Forest and CART are **not significant**. So we do not choose the model because of its cost, but because of its ranking quality.
+We resampled the same row indices for all models in each of 2,000 replicates. The table gives observed differences (XGBoost minus each alternative) and paired 95% percentile intervals. Higher AP and lower cost favour XGBoost. These are descriptive intervals conditional on the fitted models and thresholds, without multiplicity adjustment.
 
-**Final training and evaluation of the selected model.** XGBoost is trained on the whole training set (35,996 rows) with the hyperparameters of `models/loan_xgboost_params.json` (401 trees, `max_depth` 8, `learning_rate` 0.069, `min_child_weight` 4, `subsample` 0.98, `colsample_bytree` 0.50, `gamma` 0.48, `reg_alpha` 2.10, `reg_lambda` 0.049 and `scale_pos_weight` 1.5), and it is evaluated once on the test set (8,999 rows) with the threshold of 0.92. The test result is the same as in cross-validation (PR-AUC of 0.898 in both).
+| Alternative | AP difference [95% interval] | Cost difference [95% interval] | Cost interpretation |
+|---|---:|---:|---|
+| Logistic regression | +0.08713 [+0.07660, +0.09785] | -0.05723 [-0.06612, -0.04845] | Favours XGBoost |
+| SVM | +0.05665 [+0.04946, +0.06392] | -0.03067 [-0.03800, -0.02400] | Favours XGBoost |
+| CART | +0.04413 [+0.03826, +0.05019] | -0.00333 [-0.00667, +0.00022] | Inconclusive |
+| Random Forest | +0.01182 [+0.00838, +0.01528] | -0.00500 [-0.00911, -0.00122] | Favours XGBoost |
 
-**Selected model: XGBoost.** It has the best ROC-AUC and PR-AUC (in all the folds and in the bootstrap), the highest recall at a precision of 0.998, and a cost that is the lowest or equal to the lowest. Its price is that it is hard to explain (401 trees). If a bank needed decisions that can be explained one by one, CART would be the alternative: almost the same cost, 1 wrong approval and 125 readable rules, but a lower PR-AUC (0.854). The details and the checks are in `notebooks/07_loan_model_comparison.ipynb`. The logistic regression is easy to explain, but it is clearly worse. The models that we interpreted agree on the main variables: previous defaults first, then the loan-to-income ratio, income and home ownership (the logistic regression, CART and the Random Forest, in their notebooks; the XGBoost notebook has a TreeSHAP plot).
+An interval containing zero leaves the direction uncertain. It does not establish a tie. The cost reflects both error types, with each false approval carrying a weight of nine.
+
+**Selected model.** XGBoost was selected by mean validation AP. We refit the winning configuration from `models/loan_xgboost_params.json` on all training rows and applied its OOF threshold of 0.95. CART offers an interpretable alternative with 125 leaves. Notebook 06 includes the TreeSHAP analysis.
 
 ## 9. Conclusions
 
-1. **The problem can be learned well from the application data.** The best model reaches a ROC-AUC of 0.963 and a PR-AUC of 0.898 on data it has never seen, against 0.222 for a model with no skill (the share of approved applications).
-2. **The threshold matters as much as the model.** At 0.5, XGBoost makes 457 wrong approvals in the test set. At 0.92, which is chosen with the 9 to 1 cost ratio, it makes 2, at the price of more wrong rejections (1,071 against 406). The model approves about 10% of all applicants (21% of those without previous defaults) and finds 46% of the approved applications, with almost no wrong approvals.
-3. **How a bank could use it:** to approve automatically the applications that the model is sure about, and to send the rest to an analyst. That keeps wrong approvals very low, and it speeds up the easy cases. It does not replace the analyst for the doubtful ones: more than half of the approved applications are left for review.
+1. XGBoost achieves test ROC-AUC of 0.9632 and AP of 0.8983. The approval rate is 0.222, the reference precision for a random ranking.
+2. Moving the threshold from 0.50 to 0.95 changes false approvals from 814 to 1 and false rejections from 218 to 1,089. Recall at the selected threshold is 45.55%.
+3. Each score leads to either approval or rejection. Cost measures disagreement with recorded decisions under an assumed weight. Estimating financial losses would require repayment data and actual costs.
 4. **The main variable is the history of defaults.** Nobody with a previous default is approved, so the real work of the models is in the other half of the applicants, where the classes are almost balanced and the ROC-AUC of the models goes from 0.81 to 0.89.
-5. **The simple models are worse because the effects are not linear**, and the more flexible the model, the better the result. We did not see signs of overfitting in any model once it was tuned.
+5. The tree ensembles have higher validation AP than the linear baseline. Their training scores can still overstate performance on new applications. Section 6 quantifies this gap.
 
 **Limits.**
 
@@ -359,14 +373,14 @@ MACHINE-LEARNING/
 | `00_loan_approval_eda` | Business understanding, data understanding, cleaning and EDA with conclusions and actions. Exports `data/processed/loan_data_prepared.csv` |
 | `01_loan_preprocessing_split` | Features to use, encoding, preprocessing pipeline, stratified train/test split and cross-validation folds. Saves `train.parquet` and `test.parquet` |
 | `02` to `06` | One model each: base model or candidate, hyperparameter search, decision threshold and test evaluation. Each one saves its hyperparameters in `models/` and its trials in `reports/`. Each one compares its result only with the models before it |
-| `07_loan_model_comparison` | Rebuilds the five final models from the saved configurations, checks that the results can be reproduced, compares them (cross-validation, test set, curves and a bootstrap of the test set), and chooses the final model |
+| `07_loan_model_comparison` | Compares configurations on training folds, selects by mean AP with OOF cost as tie-breaker, then reports test metrics, confusion matrices and paired bootstrap intervals |
 
 The CSV files in `data/raw` and `data/processed` are included in version control (the `data` folder is left empty in the ZIP that we upload to Canvas). To run the project:
 
-1. Create an environment and install the libraries with `pip install -r requirements.txt`.
+1. Select the regular Python 3 kernel (tested with Python 3.11). If dependencies are missing, install them into that interpreter with `python -m pip install -r requirements.txt`. The shared `N_JOBS = 2` controls parallel estimators and searches. XGBoost evaluates two folds at a time with two threads per fit.
 2. Run `notebooks/00_loan_approval_eda.ipynb`. If `data/raw/loan_data.csv` is missing, it downloads the file from Kaggle.
 3. Run `notebooks/01_loan_preprocessing_split.ipynb`. It saves the split and the folds in `data/processed/`.
-4. Run the model notebooks `02` to `06` in any order, and then `07_loan_model_comparison.ipynb`, which needs the saved files of all of them (it takes about 10 minutes). Each one loads the saved split with `load_splits()`, so every model is trained, tuned and tested on exactly the same rows and folds. The searches of the SVM, the Random Forest and XGBoost take several minutes. The last section of the SVM and XGBoost notebooks reads the saved configuration without repeating the search.
-5. If the EDA cleaning steps change, run the EDA and then the preprocessing notebook again, and then the models.
+4. With the saved JSONs and CSVs, run `07_loan_model_comparison.ipynb` directly to recompute the comparison. This refits the selected models without repeating their searches. To reproduce a search, run its notebook (`02` to `06`). Notebook 06 resumes its CSV. To repeat all 256 proposals from scratch, archive that CSV first.
+5. If the input data, folds or search settings change, archive the affected results before running the relevant notebooks again. A new split requires all five model searches.
 
 We use Git and GitHub: each member of the group works in their own branch, everybody makes commits, and the branches are merged into `main` with pull requests. `main` is the version we deliver.

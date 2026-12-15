@@ -27,15 +27,16 @@ TEST_PATH = PROCESSED_DIR / "test.parquet"
 MODELS_DIR = PROJECT_ROOT / "models"                       # best hyperparameters of each model
 REPORTS_DIR = PROJECT_ROOT / "reports"                     # every combination tried by each search
 
-# ---------------------------------------------------------------- split and folds (01, sections 3 and 8)
+# ---------------------------------------------------------------- split and folds (01, sections 2 and 8)
 TARGET = "loan_status"
 RANDOM_STATE = 42          # fixed seed, so that the split and the folds are reproducible
 TEST_SIZE = 0.20
+N_JOBS = 2
 N_FOLDS = 5
 FOLD = "fold"              # column of train.parquet with the validation fold of each row (1 to N_FOLDS)
 
 # ---------------------------------------------------------------- features (01, sections 2 and 4)
-DROP_ALWAYS = ["person_gender"]                                        # protected and unrelated to the target
+DROP_ALWAYS = ["person_gender"]                                        # protected characteristic
 DROP_CORRELATED = ["person_emp_exp", "cb_person_cred_hist_length"]     # redundant with person_age
 DROP_LEAKAGE = ["loan_int_rate"]                                       # set by the lender with the decision
 NUMERIC = ["person_age", "person_income", "loan_amnt", "loan_percent_income", "credit_score"]
