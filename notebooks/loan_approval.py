@@ -80,7 +80,7 @@ def make_preprocessor(encoding = ENCODING, scale = True, pca = PCA_COMPONENTS, l
     encoding: "onehot" or "dummies".
     scale = True standardises the numeric variables (for models sensitive to the scale).
     pca: None (no reduction), an integer (number of components) or a float in (0, 1) (fraction of variance to keep).
-    log_income = True replaces person_income with its logarithm (decided for the logistic regression, 02 section 4.1).
+    log_income = True replaces person_income with its logarithm (decided for the logistic regression, 02 section 4.2).
     """
     # no missing values, so no imputation
     if log_income:

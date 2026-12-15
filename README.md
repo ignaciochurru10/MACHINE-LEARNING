@@ -211,7 +211,7 @@ The validation results inform tuning, so they may be optimistic. The individual 
 
 We train one notebook per model. All of them load the same split and folds with the shared code of `notebooks/loan_approval.py`, and calculate the same metrics, so the comparison is fair.
 
-**Base model and candidates.** The **base model** is the logistic regression with the default settings of scikit-learn (cross-validation PR-AUC of 0.804): it is simple, fast and interpretable, and it gives a reference to beat. The candidates are models that can capture the non-linear effects found in the EDA, such as the jump at a loan-to-income ratio of 0.25: an SVM with a non-linear kernel, a single decision tree (CART), a Random Forest and XGBoost (boosted trees).
+**Base model and candidates.** In notebook 02, section 4.1, the untuned logistic regression uses L2 regularisation, `C = 1`, income on its original scale and a threshold of 0.5. It achieves a mean validation AP of 0.804. The tables below show the tuned logistic regression with log income (section 4.2), `C = 0.1` and a threshold of 0.83. Its mean validation AP is 0.814. The candidates are models that can capture the non-linear effects found in the EDA, such as the jump at a loan-to-income ratio of 0.25: an SVM with a non-linear kernel, a single decision tree (CART), a Random Forest and XGBoost (boosted trees).
 
 **Hyperparameter selection.** For every model we tune the hyperparameters with the **PR-AUC of the 5 shared folds**, and the best combination is retrained on the whole training set. The search method depends on the size of the search space and on how slow the model is:
 
@@ -373,7 +373,7 @@ MACHINE-LEARNING/
 | `00_loan_approval_eda` | Business understanding, data understanding, cleaning and EDA with conclusions and actions. Exports `data/processed/loan_data_prepared.csv` |
 | `01_loan_preprocessing_split` | Features to use, encoding, preprocessing pipeline, stratified train/test split and cross-validation folds. Saves `train.parquet` and `test.parquet` |
 | `02` to `06` | One model each: base model or candidate, hyperparameter search, decision threshold and test evaluation. Each one saves its hyperparameters in `models/` and its trials in `reports/`. Each one compares its result only with the models before it |
-| `07_loan_model_comparison` | Compares configurations on training folds, selects by mean AP with OOF cost as tie-breaker, then reports test metrics, confusion matrices and paired bootstrap intervals |
+| `07_loan_model_comparison` | Compares configurations on training folds, selects by mean AP with OOF cost as tie-breaker, then reports test metrics, confusion matrices and paired bootstrap intervals. Explains XGBoost and Random Forest with SHAP and outlines future steps |
 
 The CSV files in `data/raw` and `data/processed` are included in version control (the `data` folder is left empty in the ZIP that we upload to Canvas). To run the project:
 
