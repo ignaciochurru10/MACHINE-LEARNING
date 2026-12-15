@@ -1,9 +1,9 @@
 {
   "best_params": {
-    "kernel": "rbf",
     "C": 10,
+    "class_weight": null,
     "gamma": 0.1,
-    "class_weight": null
+    "kernel": "rbf"
   },
   "decision_threshold": 0.93,
   "cost_ratio": 9
