@@ -18,7 +18,7 @@ This repository contains our group work for the course. We chose a real problem 
 - **Data:** Loan Approval Classification Dataset (Kaggle), 45,000 applications and 14 columns. After removing 5 applications with an impossible age, 44,995 rows.
 - **Method:** one stratified 80/20 train/test split, 5-fold cross-validation inside the training set, the same folds, features and metrics for every model, hyperparameters tuned with PR-AUC, and a decision threshold chosen with an explicit cost ratio (one wrong approval costs as much as 9 wrong rejections).
 - **Models:** logistic regression (base model), SVM, CART, Random Forest and XGBoost.
-- **Result:** XGBoost is the best model (test ROC-AUC 0.963, PR-AUC 0.898). With the chosen threshold it makes 2 to 4 wrong approvals in 8,999 test applications (see section 8).
+- **Result:** XGBoost is the best model (test ROC-AUC 0.963, PR-AUC 0.898). With the chosen threshold it makes 1 or 2 wrong approvals in 8,999 test applications (see section 8).
 
 ## What the assignment asks for, and where it is
 
@@ -247,9 +247,9 @@ The selected hyperparameters of every model are saved in `models/` and the resul
 | SVM | 0.843 (0.007) | 0.941 | 0.832 |
 | CART | 0.862 (0.007) | 0.949 | 0.852 |
 | Random Forest | 0.888 (0.006) | 0.959 | 0.882 |
-| XGBoost | 0.896 (0.007) | 0.963 | 0.892 |
+| XGBoost | 0.897 (0.007) | 0.963 | 0.894 |
 
-Each model beats the previous one in all the 5 folds. XGBoost has 0.896 here and 0.898 in the table above, because XGBoost does not give exactly the same result on every computer.
+Each model beats the previous one in all the 5 folds. XGBoost has 0.897 here and 0.898 in the table above, because XGBoost does not give exactly the same result on every computer.
 
 Some things we saw while tuning:
 
@@ -276,7 +276,7 @@ Every final model is trained on the whole training set and applied **once** to t
 | Random Forest | 0.958 | 0.886 | 0.93 | 0.998 | 0.438 | 2 | 1,125 | 0.127 |
 | **XGBoost** | **0.963** | **0.898** | 0.92 | 0.998 | **0.465** | 2 | **1,071** | **0.121** |
 
-These are the values printed in each model notebook. The notebook `07_loan_model_comparison.ipynb` rebuilds the five final models from the saved hyperparameters and thresholds, checks that they reproduce these results (differences below 0.001 in PR-AUC), and does the comparison below. XGBoost is not exactly reproducible between computers: when it is run on another machine, the same model gives 4 wrong approvals and a cost of 0.124 instead of 2 and 0.121, and a cross-validation PR-AUC of 0.896 instead of 0.898. The conclusions do not change.
+These are the values printed in each model notebook. The notebook `07_loan_model_comparison.ipynb` rebuilds the five final models from the saved hyperparameters and thresholds, checks that they reproduce these results (differences below 0.001 in PR-AUC), and does the comparison below. XGBoost is not exactly reproducible between computers: in notebook 07 the same model gives 1 wrong approval and 1,077 wrong rejections instead of 2 and 1,071 (the cost stays at 0.121), and a cross-validation PR-AUC of 0.897 instead of 0.898. The conclusions do not change.
 
 **Applicants without previous defaults** (the difficult half), with the same thresholds:
 
@@ -298,14 +298,14 @@ These are the values printed in each model notebook. The notebook `07_loan_model
 | Random Forest | 0.830 | 0.702 | 287 | 597 | 0.353 |
 | XGBoost | 0.777 | 0.797 | 457 | 406 | 0.502 |
 
-With 0.5 the models find more of the approved applications (recall of 0.64 to 0.80), but they make between 287 and 513 wrong approvals, and the cost per application is 2 to 4 times higher. The cost-based threshold trades some recall for almost no wrong approvals.
+With 0.5 the models find more of the approved applications (recall of 0.64 to 0.80), but they make between 287 and 513 wrong approvals, and the cost per application is about 3 to 4 times higher. The cost-based threshold trades some recall for almost no wrong approvals.
 
 What the table says:
 
 - **The test results are close to the cross-validation results** for every model (for example, 0.898 PR-AUC in the test set against 0.898 in cross-validation for XGBoost, and 0.886 against 0.888 for the Random Forest), so the tuning did not overfit the validation folds.
 - **The ranking of the models is clear**: logistic regression < SVM < CART < Random Forest < XGBoost, in ROC-AUC and PR-AUC. The nonlinear models are better because the approval rate does not change in a straight line (for example, it jumps at a loan-to-income ratio of 0.25), and the ensembles of trees are better than one tree because averaging many trees reduces the variance.
 - **The order is the same in every fold.** In cross-validation each model beats the previous one in 5 of 5 folds. In a paired bootstrap of the test set (2,000 resamples), the PR-AUC differences between neighbouring models are real: for example, XGBoost beats the Random Forest by +0.011 (95% interval from +0.007 to +0.015) in 100% of the resamples.
-- **At the chosen thresholds, the three tree-based models are similar in cost** (0.121 to 0.127). That cost depends on only 1 to 4 wrong approvals (each one counts 9), and the bootstrap shows that the cost differences among XGBoost, the Random Forest and CART are **not significant**. So we do not choose the model because of its cost, but because of its ranking quality.
+- **At the chosen thresholds, the three tree-based models are similar in cost** (0.121 to 0.127). That cost depends on only 1 or 2 wrong approvals (each one counts 9), and the bootstrap shows that the cost differences among XGBoost, the Random Forest and CART are **not significant**. So we do not choose the model because of its cost, but because of its ranking quality.
 
 **Final training and evaluation of the selected model.** XGBoost is trained on the whole training set (35,996 rows) with the hyperparameters of `models/loan_xgboost_params.json` (401 trees, `max_depth` 8, `learning_rate` 0.069, `min_child_weight` 4, `subsample` 0.98, `colsample_bytree` 0.50, `gamma` 0.48, `reg_alpha` 2.10, `reg_lambda` 0.049 and `scale_pos_weight` 1.5), and it is evaluated once on the test set (8,999 rows) with the threshold of 0.92. The test result is the same as in cross-validation (PR-AUC of 0.898 in both).
 
