@@ -187,7 +187,7 @@ We split the data once, at the beginning of the modelling phase, into **80% for 
 
 - **Categorical variables: dummy encoding** (one column per category except a reference one), the same for all the models. We compared it with one-hot in the logistic regression: the performance is the same, but with dummies the design matrix has no redundant columns and the coefficients can be read as the effect compared with a reference category. We do not use ordinal encoding, not even for education: every level gets its own coefficient and the data says whether there is an order. The reference categories are the most frequent ones (`RENT`, `EDUCATION`) or the normal situation (`No` previous defaults, `High School`).
 - **Numeric variables:** standardised only for the models that need it (logistic regression and SVM). The tree-based models (CART, Random Forest and XGBoost) use the original units, because scaling does not change their splits.
-- **Logarithm of `person_income`:** income is very skewed (skewness of 26). The logarithm raised the PR-AUC of the logistic regression from 0.804 to 0.814, more than the standard deviation between folds (0.006), so it is used in that model. Tree models are not affected by it, so they do not use it.
+- **Logarithm of `person_income`:** income is very skewed (skewness of 26). The logarithm raised the PR-AUC of the logistic regression from 0.804 to 0.814, more than the average of the two fold standard deviations (0.0055), so it is used in that model. Tree models are not affected by it, so they do not use it.
 - **Ratio:** `loan_percent_income` (loan amount divided by income) is already in the dataset. It is the numeric variable most related to the target, with a jump in the approval rate at 0.25, and we keep it.
 - **Aggregations and other new variables:** none. The dataset has one row per application and no identifier or date, so there is nothing to aggregate. We considered a binary variable `loan_percent_income >= 0.25` for the linear model, but the tree models find that jump on their own and we did not want a different set of variables for each model, so it is not added.
 - **Dimensionality reduction (PCA):** not used. There is little redundancy left after dropping the correlated variables, and with enough components the performance is the same as without PCA, so we prefer to keep every coefficient tied to one variable.
@@ -239,15 +239,15 @@ The selected hyperparameters of every model are saved in `models/` and the resul
 | Random Forest | `n_estimators`: 100 to 500; `max_depth`: 5, 8, 12, 16, none; `min_samples_leaf`: 1 to 20; `max_features`: sqrt, 0.3, 0.5, 0.8; `criterion`; `class_weight`; `max_samples`. 48 random combinations of 7,200 | The number of trees curve flattens around 200 to 300. A random search explores all the hyperparameters at once, which is more efficient than a grid when only some of them matter |
 | XGBoost | `n_estimators` 100 to 1,500; `max_depth` 2 to 10; `learning_rate` 0.01 to 0.3 (log); `min_child_weight` 1 to 30; `subsample` and `colsample_bytree` 0.5 to 1; `gamma` 0 to 10; `reg_alpha` 0 to 10; `reg_lambda` 0.01 to 100 (log); `scale_pos_weight` 1 to 3.5. 256 Bayesian trials | Ten hyperparameters and a model that takes longer to train: Bayesian optimisation uses the previous results to choose the next trial. Class weights go up to the approximate rejected/approved ratio (3.5) |
 
-**Base model against candidates, in cross-validation.** The same 5 folds of the training set, the five tuned models (mean of the folds, with the standard deviation between folds in brackets). The notebook `07_loan_model_comparison.ipynb` calculates this table:
+**Cross-validation of the five tuned models.** Notebook `07_loan_model_comparison.ipynb` reports the mean across the same five training folds. The number in parentheses is the standard deviation of AP across those five folds. We use `ddof=0` to describe the full set of fold scores, matching `std_ap` in the trial CSVs.
 
 | Model | PR-AUC | ROC-AUC | ROC-AUC without previous defaults |
 |---|---|---|---|
-| Logistic regression | 0.8143 (0.0060) | 0.9368 | 0.8179 |
-| SVM | 0.8434 (0.0070) | 0.9409 | 0.8319 |
-| CART | 0.8617 (0.0068) | 0.9487 | 0.8524 |
-| Random Forest | 0.8876 (0.0064) | 0.9592 | 0.8824 |
-| XGBoost | 0.8983 (0.0078) | 0.9638 | 0.8955 |
+| Logistic regression | 0.8143 (0.0053) | 0.9368 | 0.8179 |
+| SVM | 0.8434 (0.0062) | 0.9409 | 0.8319 |
+| CART | 0.8617 (0.0060) | 0.9487 | 0.8524 |
+| Random Forest | 0.8876 (0.0058) | 0.9592 | 0.8824 |
+| XGBoost | 0.8983 (0.0070) | 0.9638 | 0.8955 |
 
 **Selection on training data.** The first criterion is mean AP across the five validation folds. Lower cost at the model's own OOF threshold breaks an exact tie. A separate cost column makes the decision trade-off explicit.
 

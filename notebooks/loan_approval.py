@@ -138,6 +138,14 @@ def without_default(X):
 
 
 # ================================================================ evaluation
+def fold_summary(results):
+    """Mean and population standard deviation across the fixed folds, as in GridSearchCV."""
+    def std(values):
+        return values.std(ddof=0)
+
+    return results.agg(["mean", std])
+
+
 def scores(y_true, proba, threshold = THRESHOLD):
     """All the metrics for one set of predicted probabilities."""
     pred = (proba >= threshold).astype(int)
