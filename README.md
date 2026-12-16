@@ -14,7 +14,7 @@ We study how well five classifiers reproduce recorded loan decisions. The [final
 
 ## Summary
 
-**XGBoost led all five validation folds**, with mean average precision (AP) of **0.89828**. Random Forest reached 0.88762 and the untuned logistic baseline reached 0.8039. We chose the algorithm using those training folds.
+**XGBoost led all five validation folds**, with mean average precision (AP) of **0.89828**. Random Forest reached 0.88762 and the untuned logistic baseline reached 0.8039. We chose the algorithm on those validation folds.
 
 **The decision rule is deliberately selective.** With a threshold of 0.95, XGBoost predicted 912 approvals among 8,999 test applications. Of those predictions, 911 matched the recorded label. It also missed 1,089 of the 2,000 recorded approvals. These counts explain how 99.89% precision can coexist with 45.55% recall.
 
@@ -233,7 +233,7 @@ The selected hyperparameters of every model are saved in `models/` and the resul
 
 ### 6.3. Compare the selected configurations on validation folds
 
-[Notebook 07, section 2](notebooks/07_loan_model_comparison.ipynb) reports the mean across the five training folds. The number in parentheses is the standard deviation of AP across the five folds (`ddof=0`), matching `std_ap` in the trial CSVs. It describes variation across folds, rather than a confidence interval.
+[Notebook 07, section 2](notebooks/07_loan_model_comparison.ipynb) reports the mean across the five validation folds. The number in parentheses is the standard deviation of AP across the five folds (`ddof=0`), matching `std_ap` in the trial CSVs. It describes variation across folds, rather than a confidence interval.
 
 | Model | PR-AUC | ROC-AUC | ROC-AUC without previous defaults |
 |---|---|---|---|
@@ -243,7 +243,7 @@ The selected hyperparameters of every model are saved in `models/` and the resul
 | Random Forest | 0.8876 (0.0058) | 0.9592 | 0.8824 |
 | XGBoost | 0.8983 (0.0070) | 0.9638 | 0.8955 |
 
-**Selection on training data.** The first criterion is mean AP across the five validation folds. Lower cost at the model's own OOF threshold breaks an exact tie. A separate cost column makes the decision trade-off explicit.
+**Selection on the validation folds.** The first criterion is mean AP across the five validation folds. Lower cost at the model's own OOF threshold breaks an exact tie. A separate cost column makes the decision trade-off explicit.
 
 | Model | Mean CV AP | OOF threshold | OOF recall | OOF cost |
 |---|---:|---:|---:|---:|
@@ -349,7 +349,7 @@ These descriptive 95% percentile intervals condition on the fitted models and th
 | CART | +0.04413 [+0.03826, +0.05019] | -0.00333 [-0.00667, +0.00022] |
 | Random Forest | +0.01182 [+0.00838, +0.01528] | -0.00500 [-0.00911, -0.00122] |
 
-The cost difference relative to Random Forest is negative on test, whereas the narrow advantage on the training folds went to Random Forest. Sampling variation in the two types of error can change this ordering. The cost interval against CART includes zero, leaving its direction uncertain. That result cannot establish equivalence.
+The cost difference relative to Random Forest is negative on test, whereas the narrow advantage on the validation folds went to Random Forest. Sampling variation in the two types of error can change this ordering. The cost interval against CART includes zero, leaving its direction uncertain. That result cannot establish equivalence.
 
 ### 8.4. What moves the model scores?
 
@@ -363,7 +363,7 @@ One example shows why the threshold matters. XGBoost scores the application at 9
 
 ### What we would choose and why
 
-For the stated objective of ranking recorded approvals, **we select XGBoost**. On the common training folds its mean AP improves by about 0.094 over untuned logistic regression and 0.011 over Random Forest. The individual experiments help explain that progression. Transforming income improves the linear model, a nonlinear SVM captures additional structure, and restricting the tree makes it much less prone to memorising the training data. The two ensembles achieve the strongest validation rankings.
+For the stated objective of ranking recorded approvals, **we select XGBoost**. On the common validation folds its mean AP improves by about 0.094 over untuned logistic regression and 0.011 over Random Forest. The individual experiments help explain that progression. Transforming income improves the linear model, a nonlinear SVM captures additional structure, and restricting the tree makes it much less prone to memorising the training data. The two ensembles achieve the strongest validation rankings.
 
 A different objective could lead to a different decision. Random Forest achieves the lowest OOF cost on the tested grid, by three weighted units. CART offers an inspectable decision path for an individual application. Neither consideration overrules the ranking criterion used here.
 
@@ -371,7 +371,7 @@ A different objective could lead to a different decision. Random Forest achieves
 
 The selected rule predicts approval for about one in ten applications. Compared with 0.50, the 0.95 threshold avoids **813 false approvals** and creates **871 additional false rejections** on test. Accuracy falls from 88.53% to 87.89%. Weighted cost falls from 0.83832 to 0.12201 because a false approval carries nine times the weight. Those results are consistent. The two measures value the same errors differently.
 
-Missing 54.45% of recorded approvals is a substantial limitation if coverage matters. A stakeholder requiring minimum recall would need to define that requirement before tuning. We could then compare feasible operating points on training folds and evaluate the frozen rule on fresh data.
+Missing 54.45% of recorded approvals is a substantial limitation if coverage matters. A stakeholder requiring minimum recall would need to define that requirement before tuning. We could then compare feasible operating points on the validation folds and evaluate the frozen rule on fresh data.
 
 ### What the evidence supports
 
@@ -414,7 +414,7 @@ MACHINE-LEARNING/
 |---|---|
 | `00_loan_approval_eda` | Business understanding, data understanding, cleaning and EDA with conclusions and actions. Exports `data/processed/loan_data_prepared.csv` |
 | `01_loan_preprocessing_split` | Features to use, encoding, preprocessing pipeline, stratified train/test split and cross-validation folds. Saves `train.parquet` and `test.parquet` |
-| `02` to `06` | Establish the baseline in 02, tune each family on training folds and choose its OOF threshold. Save settings and trials, then describe its fixed test results. |
+| `02` to `06` | Establish the baseline in 02, tune each family on the validation folds and choose its OOF threshold. Save settings and trials, then describe its fixed test results. |
 | `07_loan_model_comparison` | Verify the saved configurations and select by mean validation AP in section 2. Report test diagnostics in sections 3 to 5, the selected rule in section 6 and SHAP explanations in section 7. Sections 8 and 9 cover conclusions and future work. |
 
 ### Reproduce the results
